@@ -138,8 +138,8 @@ document.addEventListener('click',e=>{
  switch(a){
  case 'view':view=v;render();break;
  case 'memoir':readJournal();break;
- case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts</small>'+btn('memoir','Rosalind’s journal')+btn('view:Tree',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records'));break;
- case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Asterisks mark proposed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>The chart shows direct ancestors. Search also includes siblings and other relatives. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Photographs and scans retain their source credits. Typeset excerpts and research notes are reading copies. This public edition omits private documents and selected personal details. Original archive links open external sites and may show complete historical records.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
+ case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts</small>'+btn('memoir','Rosalind’s journal')+btn('view:Tree',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
+ case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Asterisks mark proposed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>The chart shows direct ancestors. Search also includes siblings and other relatives. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Photographs and scans retain their source credits. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
  case 'mode':if(view==='Timeline')tmode=v;else gmode=v;render();break;
  case 'filter':menu(t,['All branches','Engels','Stahler'].map(k=>btn('branch:'+k,k,k===filter?'active':'')).join(''));break;
  case 'branch':filter=v;render();break;
@@ -153,7 +153,7 @@ document.addEventListener('click',e=>{
  case 'tab':openPanel(selected,v,false);break;
  case 'show':view='Tree';if(!supported(v))supportedOnly=false;depth=99;render();{const b=document.querySelector('[data-id="'+v+'"]').getBoundingClientRect(),a=b.left+b.width/2,c=b.top+b.height/2;magnify(Math.max(1,Math.min(2,innerWidth/430)/zoom),a,c);x+=innerWidth/2-a;y+=innerHeight*.46-c;transform();document.querySelector('[data-id="'+v+'"]').classList.add('chosen')}break;
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf');break;case 'print':window.print();break;
  }
 });
 window.addEventListener('keydown',e=>{if(modal.open){if(modal.classList.contains('viewer')&&['ArrowRight','ArrowLeft'].includes(e.key))viewRecord(rec+(e.key==='ArrowRight'?1:-1));return}
