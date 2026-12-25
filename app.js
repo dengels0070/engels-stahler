@@ -65,7 +65,7 @@ function tree(reset){
  assign(1);const loc=i=>coords.get(i);
  for(const id of ids){const i=+id,p=P[i],l=Math.floor(Math.log2(i)),j=i-2**l,short=p.short||p.name;
  let body='',clr=l?fill(i,l):'#fefdf8',opacity=Math.max(.48,1-(l-1)*.108);
- if(!fan){const [a,b]=loc(i);bounds.push([a-112,b-34],[a+112,b+34]);if(i>1){const [c,d]=loc(Math.floor(i/2));lines+='<path d="M'+[c+110,d]+'h17V'+b+'H'+(a-110)+'" fill="none" stroke="#b6b3a6" stroke-width="1.4"/>'}
+ if(!fan){const [a,b]=loc(i);bounds.push([a-112,b-34],[a+112,b+34]);if(i>1){const [c,d]=loc(Math.floor(i/2));lines+='<path d="M'+[c+110,d]+'h17V'+b+'H'+(a-110)+'" fill="none" stroke="'+(p.uncertain?'#7a7262':'#b6b3a6')+'" stroke-width="1.4"'+(p.uncertain?' stroke-dasharray="5 4"':'')+'/>'}
  body='<g transform="translate('+a+' '+b+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+clr+'" fill-opacity="'+opacity+'"/>'+label(short+(p.uncertain?' *':''),Math.min(21,368/short.length),p.dates?0:6)+label(p.dates||'',12,18,'sub')+'</g>';
  }else if(i===1){body='<circle r="87" fill="#fffef8"/><clipPath id="photo"><rect x="-32" y="-55" width="64" height="64" rx="12"/></clipPath><image x="-32" y="-55" width="64" height="64" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" href="'+p.img+'"/>'+label(short,Math.min(22,286/short.length),35)+label(p.dates,12,53,'sub');
  }else{const step=210/2**l,a=-105+step*j,b=a+step,mid=(a+b)/2,r=radius(l-1),R=radius(l),[cx,cy]=pt(mid,(r+R)/2);
@@ -73,10 +73,10 @@ function tree(reset){
  const tangent=l<=3,angle=tangent?mid:mid+(mid<0?90:-90),width=tangent?((r+R)/2)*rad(step)*.85:133;
  const size=Math.min([0,33,28,23,19,18,16,12][l]||10,width/((short.length+(p.uncertain?2:0))*.51));
  const sub=p.dates||'',dy=sub?-1:size*.33;
- body='<path d="'+arc(a,b,r,R)+'" fill="'+clr+'" fill-opacity="'+opacity+'" '+(p.uncertain?'stroke-dasharray="4 4"':'')+'/>'+
+ body='<path d="'+arc(a,b,r,R)+'" fill="'+clr+'" fill-opacity="'+opacity+'"/>'+
  '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+label(short+(p.uncertain?' *':''),size,dy)+label(sub,Math.min(14,size*.71),size*.79,'sub')+'</g>';
  }
- shapes+='<g class="sector" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name)+'">'+body+'</g>';
+ shapes+='<g class="sector'+(p.uncertain?' uncertain':'')+'" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name)+'">'+body+'</g>';
  }
  layout={minX:Math.min(...bounds.map(a=>a[0])),maxX:Math.max(...bounds.map(a=>a[0])),minY:Math.min(...bounds.map(a=>a[1])),maxY:Math.max(...bounds.map(a=>a[1]))};
  stage.innerHTML='<div class="canvas"><svg width="100%" height="100%"><g id="root">'+lines+shapes+'</g></svg></div>';
