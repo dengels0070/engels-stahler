@@ -28,4 +28,6 @@ After changing the archive or site:
 5. Treat the deployment as complete only when the two SHA-256 hashes are identical. Retry for up to 90 seconds because GitHub Pages propagation can lag behind the push. If the hashes differ, say that the push succeeded but the public deployment is still pending.
 6. Run a public smoke check for every change-specific marker and for removed UI text. For this archive, the check must include the new FamilySearch IDs when those records were changed and must confirm that `Research leads` and `research-leads` are absent from the live HTML and `app.js`.
 
+The generated page must include an `engels-build` meta marker and content-hashed query strings for `app.js` and `style.css`. A fixed asset version can leave an already-open browser on an older bundle. If the marker or asset hash does not change after a content update, stop and fix `public_site.py` before publishing.
+
 A `git push` receipt, a changed `Last-Modified` header, or a successful local build alone is insufficient evidence of a live update.
