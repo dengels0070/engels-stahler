@@ -27,7 +27,15 @@ function render(reset=true){
  dispose?.();dispose=null;closePanel();popup.hidden=true;stage.innerHTML='';stage.scrollTop=0;controls.innerHTML='';modes.innerHTML='';
  $('nav').innerHTML=['Tree','Artifacts','Timeline','Places','Summary'].map(v=>btn('view:'+v,v,v===view?'active':'')).join('');
  const toggle=(keys,m)=>modes.innerHTML=keys.map(k=>btn('mode:'+k,k,k===m?'active':'')).join('');
- if(view==='Tree'){tree(reset);return}
+ const totals=Object.keys(P).length+' people · '+R.length+' records';
+ if(view==='Tree'){
+  modes.innerHTML=btn('view:Discoveries','Family discoveries <span>'+totals+'</span>'+icon('next'),'discover');
+  tree(reset);return
+ }
+ if(view==='Discoveries'){
+  stage.innerHTML='<article class="essay discoveries">'+db.discoveries.replace('</h1>','</h1><div class="totals">'+totals+' · '+E.length+' events · '+Object.keys(L).length+' places</div>')+'</article>';
+  return
+ }
  if(view==='Summary'){stage.innerHTML='<article class="essay">'+db.essay+'</article>';controls.innerHTML=btn('print',icon('save')+' Print / PDF','glass');return}
  if(view==='Places'){stage.innerHTML='<div id="atlas" style="position:absolute;inset:0"></div>';dispose=window.mountMap($('#atlas'),Object.entries(L).map(([id,[name,lat,lon]])=>({id,name,lat,lon,count:related(id).length})).filter(p=>p.count),id=>openPanel('place:'+id));return}
  controls.innerHTML=btn('filter',filter+icon('down'),'glass');
@@ -49,7 +57,7 @@ function gestures(el,move,scale,click){
 }
 function transform(){const g=$('#root');if(!g)return;g.setAttribute('transform','translate('+x+' '+y+') scale('+zoom+')');$('#pct').textContent=Math.round(zoom*100)+'%'}
 function magnify(f,a=innerWidth/2,b=innerHeight/2){$('.touchhelp')?.remove();const z=Math.max(.15,Math.min(7,zoom*f));x=a-(a-x)*z/zoom;y=b-(b-y)*z/zoom;zoom=z;transform();$('#tip').hidden=true}
-function fit(){$('.touchhelp')?.remove();const {minX,maxX,minY,maxY}=layout;const top=innerWidth<600?85:90,bottom=innerWidth<841?145:98;const w=innerWidth-(innerWidth<600?16:80),h=Math.max(160,innerHeight-top-bottom);zoom=Math.min(w/(maxX-minX),h/(maxY-minY),1.75);x=innerWidth/2-(maxX+minX)*zoom/2;y=top+h/2-(minY+maxY)*zoom/2;transform()}
+function fit(){$('.touchhelp')?.remove();const {minX,maxX,minY,maxY}=layout;const top=innerWidth<841?158:90,bottom=innerWidth<841?145:98;const w=innerWidth-(innerWidth<600?16:80),h=Math.max(160,innerHeight-top-bottom);zoom=Math.min(w/(maxX-minX),h/(maxY-minY),1.75);x=innerWidth/2-(maxX+minX)*zoom/2;y=top+h/2-(minY+maxY)*zoom/2;transform()}
 function tree(reset){
  const n=Math.min(depth,maxDepth()),fan=mode==='Fan chart',ids=Object.keys(P).filter(i=>+i&&+i<2**n&&(!supportedOnly||supported(i)));
  controls.innerHTML=btn('gens',icon('layers')+n+'<span class="compact">generations</span>'+icon('down'),'glass','Generations')+btn('chart',icon('fan')+'<span class="compact">'+mode+'</span>'+icon('down'),'glass','Chart style')+'<div class="glass">'+round('out','minus','Zoom out')+'<button id="pct" data-action="fit" title="Fit tree"></button>'+round('in','plus','Zoom in')+'</div>'+btn('fit',icon('fit'),'glass round','Fit tree');
@@ -81,7 +89,7 @@ function tree(reset){
  layout={minX:Math.min(...bounds.map(a=>a[0])),maxX:Math.max(...bounds.map(a=>a[0])),minY:Math.min(...bounds.map(a=>a[1])),maxY:Math.max(...bounds.map(a=>a[1]))};
  stage.innerHTML='<div class="canvas"><svg width="100%" height="100%"><g id="root">'+lines+shapes+'</g></svg></div>';
  if(levels(true)!==levels(false)||ids.some(i=>P[i].uncertain))stage.insertAdjacentHTML('beforeend',btn('gens',levels(true)+' supported · '+levels(false)+' with proposed links *','legend'));
- const canvas=$('.canvas');if(reset){fit();if(innerWidth<600&&fan&&n>=4){const z=Math.min(1,innerWidth/787);zoom=z;x=innerWidth*.5;y=innerHeight*.58;transform();stage.insertAdjacentHTML('beforeend','<div class="touchhelp">Drag to explore · Pinch to zoom</div>')}}else transform();
+ const canvas=$('.canvas');if(reset){fit();if(innerWidth<600&&innerHeight>580&&fan&&n>=4){const z=Math.min(1,innerWidth/787,(innerHeight-344)/(layout.maxY-layout.minY));zoom=z;x=innerWidth*.5;y=Math.max(innerHeight*.59,157-layout.minY*z);transform();stage.insertAdjacentHTML('beforeend','<div class="touchhelp">Drag to explore · Pinch to zoom</div>')}}else transform();
  gestures(canvas,(a,b)=>{x+=a;y+=b;transform()},magnify,t=>{const i=t?.closest('[data-id]')?.dataset.id;if(i)openPanel('person:'+i);else closePanel()});
  canvas.addEventListener('pointermove',e=>{const i=e.target.closest('[data-id]')?.dataset.id,tip=$('#tip');if(e.buttons||!i||e.pointerType!=='mouse'){tip.hidden=true;return}tip.textContent=P[i].name+(P[i].uncertain?' · Proposed link':'');tip.hidden=false;tip.style.left=Math.max(5,Math.min(innerWidth-tip.offsetWidth-8,e.clientX-tip.offsetWidth/2))+'px';tip.style.top=Math.max(5,e.clientY-52)+'px'});
  canvas.onpointerleave=()=>$('#tip').hidden=true;
@@ -144,7 +152,7 @@ document.addEventListener('click',e=>{
  switch(a){
  case 'view':view=v;render();break;
  case 'memoir':readJournal();break;
- case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts</small>'+btn('memoir','Rosalind’s journal')+btn('view:Tree',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
+ case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts</small>'+btn('view:Discoveries','Family discoveries')+btn('memoir','Rosalind’s journal')+btn('view:Tree',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
  case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Asterisks mark proposed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>The chart shows direct ancestors. Search also includes siblings and other relatives. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Photographs and scans retain their source credits. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
  case 'mode':if(view==='Timeline')tmode=v;else gmode=v;render();break;
  case 'filter':menu(t,['All branches','Engels','Stahler'].map(k=>btn('branch:'+k,k,k===filter?'active':'')).join(''));break;
@@ -159,7 +167,7 @@ document.addEventListener('click',e=>{
  case 'tab':openPanel(selected,v,false);break;
  case 'show':view='Tree';if(!supported(v))supportedOnly=false;depth=99;render();{const b=document.querySelector('[data-id="'+v+'"]').getBoundingClientRect(),a=b.left+b.width/2,c=b.top+b.height/2;magnify(Math.max(1,Math.min(2,innerWidth/430)/zoom),a,c);x+=innerWidth/2-a;y+=innerHeight*.46-c;transform();document.querySelector('[data-id="'+v+'"]').classList.add('chosen')}break;
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=452c24c45cc0');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=72eb5aa796b7');break;case 'print':window.print();break;
  }
 });
 window.addEventListener('keydown',e=>{if(modal.open){if(modal.classList.contains('viewer')&&['ArrowRight','ArrowLeft'].includes(e.key))viewRecord(rec+(e.key==='ArrowRight'?1:-1));return}
@@ -168,9 +176,15 @@ window.addEventListener('keydown',e=>{if(modal.open){if(modal.classList.contains
  if(view==='Tree'&&!e.metaKey&&!e.ctrlKey){if(e.key==='+'||e.key==='=')magnify(1.25);if(e.key==='-')magnify(.8);if(e.key==='0')fit()}
 });
 window.addEventListener('resize',()=>{popup.hidden=true;if(view==='Tree')fit()});
-async function shareFamily(){
+const edition=document.querySelector('meta[name="engels-build"]').content;
+function familyURL(build){
  const url=new URL(location.href);
+ url.search='?v='+build;
  url.hash=selected || (view==='Tree'?'':'view:'+view);
+ return url;
+}
+async function shareFamily(){
+ const url=familyURL(edition);
  const title=selected.startsWith('person:')?P[selected.slice(7)].name+' · Family history':document.title;
  try{
   if(navigator.share && matchMedia('(pointer:coarse)').matches){await navigator.share({title,url:url.href});return}
@@ -184,9 +198,27 @@ async function shareFamily(){
 function openSharedView(){
  const [type,id]=location.hash.slice(1).split(':');
  modal.close();
- view=type==='view'&&['Tree','Artifacts','Timeline','Places','Summary'].includes(id)?id:type==='place'?'Places':'Tree';
+ view=type==='view'&&['Tree','Artifacts','Timeline','Places','Summary','Discoveries'].includes(id)?id:type==='place'?'Places':'Tree';
  render();
  if(type==='person'&&Object.hasOwn(P,id)||type==='place'&&Object.hasOwn(L,id))openPanel(type+':'+id);
 }
 window.addEventListener('hashchange',openSharedView);
 openSharedView();
+
+// GitHub Pages allows ten minutes of HTML caching. A restored tab can be much older.
+async function checkEdition(){
+ if(location.protocol!=='https:'||document.hidden||document.querySelector('#refresh-edition'))return;
+ try{
+  const response=await fetch('version.json?check='+Date.now(),{cache:'no-store'});
+  if(!response.ok)return;
+  const {build}=await response.json();
+  if(build===edition||!/^[a-f0-9]{12}$/.test(build)||document.querySelector('#refresh-edition'))return;
+  const update=document.createElement('button');
+  update.id='refresh-edition';
+  update.textContent='Open the latest family edition →';
+  update.onclick=()=>location.assign(familyURL(build));
+  document.body.append(update);
+ }catch{} // Keep the current archive usable offline.
+}
+window.addEventListener('pageshow',checkEdition);
+document.addEventListener('visibilitychange',checkEdition);
