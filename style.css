@@ -25,16 +25,7 @@ dialog{border:0;padding:0;color:var(--ink);background:#fffefa;border-radius:24px
 @media(max-width:840px){.legend{top:70px;min-height:30px}#refresh-edition{bottom:155px}}
 .branch-link{fill:none;stroke:#989784;stroke-width:1.8}
 .branch-link.proposed{stroke:#5e5645;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.1 9}
-.branch-label{font:italic 24px var(--serif);fill:#302e26}
-.branch-jump{cursor:pointer;outline:none}
-.branch-jump:hover rect,.branch-jump:focus-visible rect,.branch-jump:hover circle,.branch-jump:focus-visible circle{stroke:#524b3b;stroke-width:2.5}
-.branch-jump text{pointer-events:none}
-.branch-count{font:600 17px Arial,sans-serif;fill:#373d32}
-.branch-node text.sub{font-size:15px;fill:#635f53}
-.branch-node rect{stroke:none}
-.branch-node.uncertain rect{stroke:#5e5645;stroke-width:2.8}
 .sector.chosen :is(path,rect){stroke:#345442;stroke-width:4;filter:brightness(.92)}
-.branch-node.uncertain rect{stroke-dasharray:.1 10}
 
 button.glass,.glass>button,.group>button{font-size:14px}
 button.glass.logo{font:italic 23px/1 var(--serif)}
