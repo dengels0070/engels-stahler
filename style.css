@@ -27,6 +27,25 @@ dialog{border:0;padding:0;color:var(--ink);background:#fffefa;border-radius:24px
 .branch-link.proposed{stroke:#5e5645;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:.1 9}
 .sector.chosen :is(path,rect){stroke:#345442;stroke-width:4;filter:brightness(.92)}
 
+#popup button>span{margin-left:auto;padding-left:15px;font-variant-numeric:tabular-nums;color:var(--muted)}
+#popup{overscroll-behavior:contain}
+#popup button.active{font-weight:600}
+.row span,.moment span,.artifact{min-width:0;overflow-wrap:anywhere}
+.row img.record{flex:none}
+.viewer button:disabled{opacity:.35;pointer-events:none}
+@media(max-width:840px){
+ .moment:has(img) .art{display:flex;grid-column:1;grid-row:2;height:auto;max-height:76px}
+ .moment:has(img) .art img{max-height:76px}
+ .moment:has(img)>span:last-child{grid-column:2;grid-row:1 / span 2}
+ .moment:has(img){grid-template-rows:auto 1fr}
+ .collection,.timeline{padding-bottom:175px}
+}
+@media(max-width:500px){
+ #controls:has([data-action=media]) button.glass{font-size:12px;padding:0 10px;gap:5px}
+ .section small{font-size:11px}
+}
+.artifact-share{border:1px solid #fff4;border-radius:24px;padding:9px 15px;margin-bottom:18px;font-size:13px;display:block}
+
 button.glass,.glass>button,.group>button{font-size:14px}
 button.glass.logo{font:italic 23px/1 var(--serif)}
 .actions:empty{display:none}
