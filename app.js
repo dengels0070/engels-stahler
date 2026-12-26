@@ -51,7 +51,9 @@ function gestures(el,move,scale,click){
  function position(){const [a,b]=points.values();return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:[...a,0]}
  el.onpointerdown=e=>{if(e.button!==0)return;if(!points.size)drag=false;points.set(e.pointerId,[e.clientX,e.clientY]);last=position();el.setPointerCapture(e.pointerId);$('#tip').hidden=true};
  el.onpointermove=e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,[e.clientX,e.clientY]);const p=position(),dx=p[0]-last[0],dy=p[1]-last[1];if(!drag&&Math.hypot(dx,dy)<4&&!p[2])return;drag=true;move(dx,dy);if(p[2]&&last[2])scale(p[2]/last[2],p[0],p[1]);last=p};
- el.onpointerup=e=>{points.delete(e.pointerId);if(points.size)last=position();else if(!drag)click?.(document.elementFromPoint(e.clientX,e.clientY))};
+ el.onpointerup=e=>{points.delete(e.pointerId);if(points.size)last=position()};
+ // Opening the panel at pointerup can send the subsequent touch click into a record.
+ if(click)el.onclick=e=>{if(!drag&&!points.size)click(document.elementFromPoint(e.clientX,e.clientY))};
  el.onpointercancel=()=>points.clear();el.onwheel=e=>{e.preventDefault();scale(Math.exp(-Math.sign(e.deltaY)*Math.min(.28,Math.abs(e.deltaY)*.003)),e.clientX,e.clientY)};
 }
 function transform(){const g=$('#root');if(!g)return;g.setAttribute('transform','translate('+x+' '+y+') scale('+zoom+')');$('#pct').textContent=Math.round(zoom*100)+'%'}
@@ -245,7 +247,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=7109bc54f40e');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=55012c55f15e');break;case 'print':window.print();break;
  }
 });
 window.addEventListener('keydown',e=>{if(modal.open){if(modal.classList.contains('viewer')&&['ArrowRight','ArrowLeft'].includes(e.key))viewRecord(rec+(e.key==='ArrowRight'?1:-1));return}
