@@ -17,7 +17,7 @@ const mediaKind=r=>r.img?(r.imageKind||'Photo or scan'):'Text only';
 const recordMeta=(r,detail)=>esc([r.year,mediaKind(r)==='Photo or scan'||!r.img?'':r.imageKind,detail].filter(Boolean).join(' · '));
 const recordRow=r=>btn('record:'+R.indexOf(r),(r.img?'<img loading="lazy" class="record" alt="" src="'+r.thumb+'">':icon('info'))+'<span><b>'+esc(r.title)+'</b><small>'+recordMeta(r,r.source)+'</small></span>'+icon('next'),'row');
 let view='Tree',mode='Fan chart',gmode='Gallery',tmode='Highlights',depth=99,zoom=1,x=0,y=0,dispose=null,selected='',historyStack=[],rec=0,toastTime,layout,filter='All branches';
-let supportedOnly=false, mediaFilter='All artifacts', recordOrder=R, menuTrigger;
+let showSiblings=true, supportedOnly=false, mediaFilter='All artifacts', recordOrder=R, menuTrigger;
 const mediaKeys={'All artifacts':'all','With images':'images','Photos & scans':'scans','Excerpts':'excerpts','Related':'related','Text only':'text'};
 const mediaOptions=Object.keys(mediaKeys).filter(option=>R.some(r=>matchesMedia(r,option)));
 function matchesMedia(r,option){
@@ -90,25 +90,32 @@ function focusTree(el){
  x=innerWidth/2-a*zoom;y=(innerHeight/2-(innerWidth<841?18:0))-c*zoom;transform();
  $('.touchhelp')?.remove();$('#tip').hidden=true
 }
+function isSibling(id){
+ const anchor=P[id].anchor;
+ return !!anchor&&/\b(brother|sister|sibling)$/i.test(P[anchor].kin[id])
+}
 function familyTree(n){
  const palette={2:'#d1c4ae',3:'#b2c8d4',4:'#d7cbb7',5:'#c7dfbb',6:'#bdcfdb',7:'#ddc4c0'};
  const bySlot=new Map(Object.keys(P).filter(k=>slot(k)&&slot(k)<2**n).map(k=>[slot(k),k]));
  function branch(id,level,color){
-  const p=P[id],i=slot(id);
+  const p=P[id],i=slot(id),tint=palette[id]||color;
   const parents=[bySlot.get(i*2),bySlot.get(i*2+1)].filter(Boolean);
-  const kin=p.branches||[];
-  // Put Emil’s siblings at the left edge and keep the Goldberg families together at the right.
-  const relatives=([2,7,15].includes(i)?[...kin,...parents]:[...parents,...kin])
-   .filter(k=>!supportedOnly||!P[k].uncertain);
-  const tint=palette[id]||color;
-  const next=relatives.map(k=>branch(k,level+1,tint));
-  // Inner rings have less circumference for the same label height.
-  const weight=next.reduce((sum,b)=>sum+b.span,0)||5/(level+.5);
-  // Keep both grandparents legible when one has many more known relatives.
-  const span=level===2&&!p.anchor?Math.sqrt(weight*20):weight;
+  const next=[],siblings=[];
+  for(const k of [...parents,...(p.branches||[])]){
+   if(supportedOnly&&P[k].uncertain)continue;
+   if(isSibling(k)){
+    if(showSiblings)siblings.push(branch(k,level,tint));
+   }else next.push(branch(k,level+1,tint))
+  }
   const role=p.anchor?P[p.anchor].kin[id].replace(/^(Possible|Probable|Proposed) /,''):'';
   const subtitle=role?(P[p.anchor].short||P[p.anchor].name).split(' ')[0]+'’s '+role.toLowerCase():p.dates;
-  return {id,level,color:tint,next,weight,span,subtitle}
+  // A parent's arc can span siblings too, except where they have families of their own.
+  const weight=next.reduce((sum,b)=>sum+b.span,0);
+  const base=5/(level+.5);
+  const peers=siblings.filter(b=>!b.next.length),families=siblings.filter(b=>b.next.length);
+  const side=families.reduce((sum,b)=>sum+b.span,0);
+  const span=side+Math.max(weight,base*((p.anchor?1:2.2)+peers.length));
+  return {id,level,color:tint,next,peers,families,weight,span,subtitle}
  }
  return branch('1',0,'#fffef8')
 }
@@ -117,43 +124,81 @@ function personShape(id,body){
  const p=P[id],via=p.anchor?' · '+P[p.anchor].kin[id]+' of '+P[p.anchor].name:'';
  return '<g class="sector'+(p.uncertain?' uncertain':'')+'" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+via+(p.uncertain?' · Unconfirmed link':''))+'">'+body+'</g>'
 }
+function siblingGroup(person,peers){
+ return peers?'<g class="siblings">'+person+peers+'</g>':person
+}
 function fanChart(root){
  const rad=d=>d*Math.PI/180,pt=(a,r)=>[Math.sin(rad(a))*r,-Math.cos(rad(a))*r];
  const arc=(a,b,r,R)=>'M'+pt(a,r)+'A'+[r,r,0,0,1,...pt(b,r)]+'L'+pt(b,R)+'A'+[R,R,0,0,0,...pt(a,R)]+'Z';
  const radius=l=>100+170*l;
  const me=P[root.id],name=me.short||me.name;
- let shapes=personShape(root.id,'<circle r="99" fill="#fffef8"/><clipPath id="photo"><rect x="-35" y="-62" width="70" height="70" rx="12"/></clipPath><image x="-35" y="-62" width="70" height="70" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" href="'+me.img+'"/>'+label(name,Math.min(24,334/name.length),38)+label(me.dates,14,58,'sub'));
- function draw(parent,start,end){
-  let a=start;
-  for(const entry of parent.next){
-   const {id,level,color,subtitle}=entry,p=P[id],name=p.short||p.name;
-   const b=a+(end-start)*(parent===root?1/parent.next.length:entry.span/parent.weight);
-   const mid=(a+b)/2,r=radius(level-1),R=radius(level),center=(r+R)/2;
-   const [cx,cy]=pt(mid,center);
-   const tangent=level<=3&&rad(b-a)*center>180;
-   const angle=tangent?mid:mid+(mid<0?90:-90);
-   const width=tangent?center*rad(b-a)*.82:150;
-   const height=tangent?130:2*(r+14)*Math.sin(rad(b-a)/2);
-   const size=Math.min([0,37,31,25,21,19,18,17][level]||16,width/(name.length*.53),height/(subtitle?2.25:1.35));
-   const small=subtitle?Math.min(15,size*.75,width/(subtitle.length*.55)):0;
-   const opacity=Math.max(.46,1-(level-1)*.077-(p.anchor ? .17 : 0));
-   shapes+=personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-    '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+label(name,size,subtitle?0:size*.32)+(subtitle?label(subtitle,small,small*1.16,'sub'):'')+'</g>');
-   draw(entry,a,b);a=b
-  }
+ const centerPerson=personShape(root.id,'<circle r="99" fill="#fffef8"/><clipPath id="photo"><rect x="-35" y="-62" width="70" height="70" rx="12"/></clipPath><image x="-35" y="-62" width="70" height="70" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" href="'+me.img+'"/>'+label(name,Math.min(24,334/name.length),38)+label(me.dates,14,58,'sub'));
+ function wedge(entry,a,b,sibling){
+  const {id,level,color,subtitle}=entry,p=P[id],name=p.short||p.name;
+  const mid=(a+b)/2,r=radius(level-1),R=radius(level),center=(r+R)/2;
+  const [cx,cy]=pt(mid,center);
+  const tangent=level<=3&&rad(b-a)*center>180;
+  const angle=tangent?mid:mid+(mid<0?90:-90);
+  const width=tangent?center*rad(b-a)*.82:sibling?138:150;
+  const height=tangent?130:2*(r+14)*Math.sin(rad(b-a)/2);
+  const detail=sibling&&height<29?'':subtitle;
+  const size=Math.min(sibling?20:[0,37,31,25,21,19,18,17][level]||16,width/(name.length*.53),height/(detail?2.15:1.22));
+  const small=subtitle?Math.min(15,size*.75,width/(subtitle.length*.55)):0;
+  const opacity=sibling ? .45:Math.max(.46,1-(level-1)*.077-(p.anchor ? .17 : 0));
+  const inset=sibling?9:0;
+  return personShape(id,'<path d="'+arc(a,b,r+inset,R-inset)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+label(name,size,detail?0:size*.32)+(detail?label(detail,small,small*1.16,'sub'):'')+'</g>');
  }
- draw(root,-105,105);
- return shapes
+ function draw(entry,a,b){
+  // Keep the direct line toward the middle and siblings on its outside edge.
+  const left=slot(entry.id)%2===0;
+  let peers='',outer='';
+  function placeSibling(sibling,width){
+   const start=left?a:b-width;
+   peers+=wedge(sibling,start,start+width,true);
+   outer+=drawNext(sibling,start,start+width);
+   if(left)a+=width;else b-=width
+  }
+  const unit=(b-a)/entry.span;
+  for(const s of entry.families)placeSibling(s,unit*s.span);
+  outer+=drawNext(entry,a,b);
+  // Cap angles in shallow views, leaving the direct relative a wider wedge.
+  const width=Math.min([0,17,8,4.5,3.3,2.6][entry.level]||2,(b-a)/(entry.peers.length+2.2));
+  for(const s of entry.peers)placeSibling(s,width);
+  return siblingGroup(wedge(entry,a,b,false),peers)+outer;
+ }
+ function drawNext(parent,start,end){
+  let a=start,shapes='';
+  for(const entry of parent.next){
+   const b=a+(end-start)*(parent===root?1/parent.next.length:entry.span/parent.weight);
+   shapes+=draw(entry,a,b);a=b
+  }
+  return shapes
+ }
+ return centerPerson+drawNext(root,-109,109)
 }
 function pedigreeChart(root){
  let row=0,lines='',shapes='';
- function draw({id,next,level,color,subtitle}){
+ function card({id,level,color,subtitle},y){
   const p=P[id],name=p.short||p.name,x=level*254;
-  const ys=next.map(draw),y=ys.length?(ys[0]+ys.at(-1))/2:row++*94;
+  return personShape(id,'<g transform="translate('+x+' '+y+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+color+'" fill-opacity="'+(p.anchor ? .53 : .9)+'"/>'+label(name,Math.min(21,355/name.length),subtitle?0:6)+(subtitle?label(subtitle,12,18,'sub'):'')+'</g>');
+ }
+ function draw(entry,asSibling=false){
+  const {next,peers,families,level}=entry,x=level*254;
+  const start=row,ys=next.map(child=>draw(child));
+  const y=ys.length?Math.max(start,(ys[0]+ys.at(-1)-peers.length*94)/2):start;
+  row=Math.max(row,y+(peers.length+1)*94);
   next.forEach((child,j)=>{
    lines+='<path class="branch-link'+(P[child.id].uncertain?' proposed':'')+'" d="M'+[x+110,y]+'h17V'+ys[j]+'h17"/>'
   });
-  shapes+=personShape(id,'<g transform="translate('+x+' '+y+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+color+'" fill-opacity="'+(p.anchor ? .53 : .9)+'"/>'+label(name,Math.min(21,355/name.length),subtitle?0:6)+(subtitle?label(subtitle,12,18,'sub'):'')+'</g>');
+  let cards='',last=y;
+  for(const s of [...peers,...families]){
+   const sy=s.next.length?draw(s,true):last+94;
+   cards+=card(s,sy);
+   lines+='<path class="branch-link'+(P[s.id].uncertain?' proposed':'')+'" d="M'+[x-110,last+14]+'h-10V'+(sy-14)+'h10"/>';
+   last=sy
+  }
+  if(!asSibling)shapes+=siblingGroup(card(entry,y),cards);
   return y
  }
  draw(root);
@@ -285,11 +330,11 @@ document.addEventListener('click',e=>{
  if(['person','place','record'].includes(a)){if(a==='record')openRecord(+v,t);else{modal.close();openPanel(a+':'+v)}return}
  switch(a){
  case 'view':view=v;render();break;
- case 'reset':filter='All branches';mediaFilter='All artifacts';mode='Fan chart';view='Tree';depth=99;supportedOnly=false;render();break;
+ case 'reset':filter='All branches';mediaFilter='All artifacts';mode='Fan chart';view='Tree';depth=99;supportedOnly=false;showSiblings=true;render();break;
  case 'memoir':readJournal();break;
  case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts<br>'+imageCount(R)+' with images</small>'+btn('images','Browse images')+btn('memoir','Rosalind’s journal')+btn('reset',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
  case 'images':view='Artifacts';mediaFilter='With images';filter='All branches';gmode='Gallery';render();break;
- case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Parents extend the direct line. Other relatives have a label showing how they relate to the person one ring in. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
+ case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Brothers and sisters sit beside each other on the same ring. Lighter wedges mark siblings. Choose a name to highlight the group. Use Generations to hide or show siblings. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
  case 'mode':if(view==='Timeline')tmode=v;else gmode=v;render();break;
  case 'media':menu(t,mediaOptions.map(k=>btn('format:'+k,esc(k)+'<span>'+R.filter(r=>visible(r)&&matchesMedia(r,k)).length+'</span>',k===mediaFilter?'active':'')).join(''));break;
  case 'format':mediaFilter=v;render();break;
@@ -300,19 +345,23 @@ document.addEventListener('click',e=>{
  case 'branch':filter=v;render();break;
  case 'chart':menu(t,['Fan chart','Pedigree'].map(k=>btn('style:'+k,k,k===mode?'active':'')).join(''));break;
  case 'style':mode=v;render();break;
+ case 'siblings':showSiblings=!showSiblings;render();break;
  case 'support':supportedOnly=!supportedOnly;depth=99;render();break;
- case 'gens':menu(t,'<small>'+levels(true)+' supported generations<br>Counting Danny as generation one<br>Relatives follow their family branch</small>'+btn('support',supportedOnly?'Include proposed links':'Hide proposed links')+Array.from({length:maxDepth()-1},(_,k)=>btn('depth:'+(k+2),(k+2)+' generations',k+2===Math.min(depth,maxDepth())?'active':'')).join(''));break;
+ case 'gens':menu(t,'<small>'+levels(true)+' supported generations<br>Counting Danny as generation one<br>Siblings share a '+(mode==='Fan chart'?'ring':'column')+'</small>'+btn('siblings',showSiblings?'Hide siblings':'Show siblings')+btn('support',supportedOnly?'Include proposed links':'Hide proposed links')+Array.from({length:maxDepth()-1},(_,k)=>btn('depth:'+(k+2),(k+2)+' generations',k+2===Math.min(depth,maxDepth())?'active':'')).join(''));break;
  case 'depth':depth=+v;render();fit();break;
  case 'fit':fit();break;case 'in':magnify(1.25);break;case 'out':magnify(.8);break;
  case 'close':closePanel();break;case 'back':openPanel(historyStack.pop(),'Story',false);break;
  case 'tab':openPanel(selected,v,false);break;
  case 'show':{
-  view='Tree';if(!supported(v))supportedOnly=false;depth=99;render();
+  view='Tree';if(!supported(v))supportedOnly=false;
+  for(let id=v;P[id];id=P[id].anchor)if(isSibling(id))showSiblings=true;
+  depth=99;render();
   const el=$('[data-id="'+v+'"]');
-  focusTree(el);el.classList.add('chosen');break
+  const group=mode==='Fan chart'&&el.closest('.siblings');
+  focusTree(group||el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=2086ca264400');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=208240bf2699');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
