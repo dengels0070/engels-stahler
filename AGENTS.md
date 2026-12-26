@@ -1,0 +1,31 @@
+# Engels–Stahler deployment instructions
+
+## GitHub Pages release verification
+
+A local build and a successful `git push` do not prove that the public family site has updated. Never report a deployment as live until the cache-busted public HTML matches the generated local HTML.
+
+After changing the archive or site:
+
+1. Build both editions from this directory.
+   ```bash
+   research/.venv/bin/python build.py
+   research/.venv/bin/python public_site.py
+   ```
+2. Commit and push the generated files from `sites/github-pages`.
+3. Record the pushed commit.
+   ```bash
+   git -C sites/github-pages rev-parse HEAD
+   git -C sites/github-pages ls-remote origin refs/heads/main
+   ```
+4. Fetch the public page with a fresh query string and no-cache header. Do not use a cached browser tab as deployment evidence.
+   ```bash
+   check="$(date +%s)-$(git -C sites/github-pages rev-parse --short HEAD)"
+   curl -L --fail --silent --show-error -H 'Cache-Control: no-cache' \
+     "https://dengels0070.github.io/engels-stahler/index.html?check=$check" \
+     -o /tmp/engels-stahler-live.html
+   sha256sum /tmp/engels-stahler-live.html sites/github-pages/index.html
+   ```
+5. Treat the deployment as complete only when the two SHA-256 hashes are identical. Retry for up to 90 seconds because GitHub Pages propagation can lag behind the push. If the hashes differ, say that the push succeeded but the public deployment is still pending.
+6. Run a public smoke check for every change-specific marker and for removed UI text. For this archive, the check must include the new FamilySearch IDs when those records were changed and must confirm that `Research leads` and `research-leads` are absent from the live HTML and `app.js`.
+
+A `git push` receipt, a changed `Last-Modified` header, or a successful local build alone is insufficient evidence of a live update.
