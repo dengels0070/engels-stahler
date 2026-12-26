@@ -19,7 +19,7 @@ const recordRow=r=>btn('record:'+R.indexOf(r),(r.img?'<img loading="lazy" class=
 let view='Tree',mode='Fan chart',gmode='Gallery',tmode='Highlights',depth=99,zoom=1,x=0,y=0,dispose=null,selected='',historyStack=[],rec=0,toastTime,layout,filter='All branches';
 let supportedOnly=false, mediaFilter='All artifacts', recordOrder=R, menuTrigger;
 const mediaKeys={'All artifacts':'all','With images':'images','Photos & scans':'scans','Excerpts':'excerpts','Related':'related','Text only':'text'};
-const mediaOptions=Object.keys(mediaKeys);
+const mediaOptions=Object.keys(mediaKeys).filter(option=>R.some(r=>matchesMedia(r,option)));
 function matchesMedia(r,option){
  if(option==='All artifacts')return true;
  if(option==='With images')return !!r.img;
@@ -312,7 +312,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=5b4c26dd9db1');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=2086ca264400');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
