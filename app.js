@@ -53,7 +53,6 @@ function fit(){$('.touchhelp')?.remove();const {minX,maxX,minY,maxY}=layout;cons
 function tree(reset){
  const n=Math.min(depth,maxDepth()),fan=mode==='Fan chart',ids=Object.keys(P).filter(i=>+i&&+i<2**n&&(!supportedOnly||supported(i)));
  controls.innerHTML=btn('gens',icon('layers')+n+'<span class="compact">generations</span>'+icon('down'),'glass','Generations')+btn('chart',icon('fan')+'<span class="compact">'+mode+'</span>'+icon('down'),'glass','Chart style')+'<div class="glass">'+round('out','minus','Zoom out')+'<button id="pct" data-action="fit" title="Fit tree"></button>'+round('in','plus','Zoom in')+'</div>'+btn('fit',icon('fit'),'glass round','Fit tree');
- controls.insertAdjacentHTML('afterbegin','<div class="research-leads"><b>Research leads</b>'+btn('person:moses-jacobs','Moses Jacobs')+btn('person:62','Moses Goldberg')+'</div>');
  const palette=['#d7cbb7','#c7dfbb','#bdcfdb','#ddc4c0'];
  const rad=d=>d*Math.PI/180,pt=(a,r)=>[Math.sin(rad(a))*r,-Math.cos(rad(a))*r];
  const arc=(a,b,r,R)=>'M'+pt(a,r)+'A'+[r,r,0,0,1,...pt(b,r)]+'L'+pt(b,R)+'A'+[R,R,0,0,0,...pt(a,R)]+'Z';
