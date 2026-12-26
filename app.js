@@ -124,9 +124,11 @@ function familyTree(n){
  return branch(1,0,'#fffef8')
 }
 const label=(s,size,dy,c='')=>'<text y="'+dy+'" font-size="'+size+'" text-anchor="middle" class="'+c+'">'+esc(s)+'</text>';
+// A documented parent can have a tentative earlier identity, such as Rose in Jonava.
+const chartName=p=>(supportedOnly&&p.supportedName)||p.short||p.name;
 function personShape(id,body){
- const p=P[id];
- return '<g class="sector'+(p.uncertain?' uncertain':'')+'" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+(!supportedOnly&&p.chartNote?' · '+p.chartNote:'')+(p.uncertain?' · Unconfirmed link':''))+'">'+body+'</g>'
+ const p=P[id],tentative=p.uncertain||(!supportedOnly&&p.supportedName);
+ return '<g class="sector'+(tentative?' uncertain':'')+'" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(((supportedOnly&&p.supportedName)||p.name)+(!supportedOnly&&p.chartNote?' · '+p.chartNote:'')+(tentative?' · Unconfirmed link':''))+'">'+body+'</g>'
 }
 function fanChart(root,n){
  const rad=d=>d*Math.PI/180,pt=(a,r)=>[Math.sin(rad(a))*r,-Math.cos(rad(a))*r];
@@ -136,21 +138,29 @@ function fanChart(root,n){
  const centerPerson=personShape(root.id,'<circle r="99" fill="#fffef8"/><clipPath id="photo"><rect x="-35" y="-62" width="70" height="70" rx="12"/></clipPath><image x="-35" y="-62" width="70" height="70" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" href="'+me.img+'"/>'+label(name,Math.min(24,334/name.length),38)+label(me.dates,14,58,'sub'));
  const occupied=new Set();
  function wedge(entry){
-  const {id,level,color,subtitle}=entry,p=P[id],name=p.short||p.name;
+  const {id,level,color,subtitle}=entry,p=P[id],name=chartName(p);
   occupied.add(slot(id));
   // Fixed pedigree slots keep a missing parent from shifting the other branches.
   const step=210/2**level,a=-105+(slot(id)-2**level)*step,b=a+step;
   const mid=(a+b)/2,r=radius(level-1),R=radius(level),center=(r+R)/2;
   const [cx,cy]=pt(mid,center);
-  const tangent=level<=3&&rad(b-a)*center>180;
+  const showFace=p.img&&!(supportedOnly&&p.supportedName);
+  const stacked=showFace&&level===4;
+  const tangent=stacked||level<=3&&rad(b-a)*center>180;
   const angle=tangent?mid:mid+(mid<0?90:-90);
-  const width=tangent?center*rad(b-a)*.82:150;
+  const face=showFace?(tangent?62:40):0;
+  const width=tangent?center*rad(b-a)*.82:150-(face?face+5:0);
   const height=tangent?130:2*(r+14)*Math.sin(rad(b-a)/2);
-  const size=Math.min([0,37,31,25,21,19,18,17][level]||16,width/(name.length*.53),height/(subtitle?2.15:1.22));
+  const size=Math.min([0,37,31,25,21,19,18,17][level]||16,width/((stacked?Math.max(...name.split(" ").map(w=>w.length)):name.length)*.53),height/(subtitle?2.15:1.22));
   const small=subtitle?Math.min(15,size*.75,width/(subtitle.length*.55)):0;
   const opacity=Math.max(.46,1-(level-1)*.077);
+  const split=name.lastIndexOf(' ');
+  const lines=stacked?label(name.slice(0,split),size,-13)+label(name.slice(split+1),size,8):label(name,size,subtitle?0:size*.32);
+  const caption=subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
+  const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(tangent?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
+  const move=face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
   return personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+label(name,size,subtitle?0:size*.32)+(subtitle?label(subtitle,small,small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'')+'</g>');
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g></g>');
  }
  function draw(entry){
   return wedge(entry)+entry.next.map(draw).join('')
@@ -171,12 +181,12 @@ function fanChart(root,n){
 function pedigreeChart(root){
  let row=0,lines='',shapes='';
  function draw({id,next,level,color,subtitle}){
-  const p=P[id],name=p.short||p.name,x=level*254;
+  const p=P[id],name=chartName(p),x=level*254;
   const ys=next.map(draw),y=ys.length?(ys[0]+ys.at(-1))/2:row++*94;
   next.forEach((parent,j)=>{
-   lines+='<path class="branch-link'+(P[parent.id].uncertain?' proposed':'')+'" d="M'+[x+110,y]+'h17V'+ys[j]+'h17"/>'
+   lines+='<path class="branch-link'+(P[parent.id].uncertain||(!supportedOnly&&P[parent.id].supportedName)?' proposed':'')+'" d="M'+[x+110,y]+'h17V'+ys[j]+'h17"/>'
   });
-  shapes+=personShape(id,'<g transform="translate('+x+' '+y+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+color+'" fill-opacity=".9"/>'+label(name,Math.min(21,355/name.length),subtitle?0:6)+(subtitle?label(subtitle,12,18,subtitle===p.chartNote?'sub tentative':'sub'):'')+'</g>');
+  shapes+=personShape(id,'<g transform="translate('+x+' '+y+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+color+'" fill-opacity=".9"/>'+label(name,Math.min(21,355/name.length),subtitle?0:6)+(subtitle?label(subtitle,12,18,subtitle===p.chartNote?'sub tentative':'sub'):'')+'</g></g>');
   return y
  }
  draw(root);
@@ -351,7 +361,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=46e38876a445');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=26a4090dfc0d');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
