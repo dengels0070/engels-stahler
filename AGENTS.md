@@ -30,4 +30,6 @@ After changing the archive or site:
 
 The generated page must include an `engels-build` meta marker and content-hashed query strings for `app.js` and `style.css`. A fixed asset version can leave an already-open browser on an older bundle. If the marker or asset hash does not change after a content update, stop and fix `public_site.py` before publishing.
 
+When a change adds or reconnects family members, verify the rendered fan chart in Chrome as well as the HTML JSON. The expected names must be visibly present in the chart or in the intended search/profile surface. Record the visible labels in the release check. Presence of a person ID in `index.html` alone does not prove that the person is connected to the visible tree.
+
 A `git push` receipt, a changed `Last-Modified` header, or a successful local build alone is insufficient evidence of a live update.
