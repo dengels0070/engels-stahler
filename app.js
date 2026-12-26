@@ -10,7 +10,7 @@ const round=(a,i,t)=>btn(a,icon(i),'round',t);
 const eraOf=e=>db.eras.findLast(x=>x[0]<=+e.year.match(/\d{4}/)[0]),eraList=(es,f)=>es.map((e,k)=>{const x=eraOf(e);return (k&&eraOf(es[k-1])===x?'':'<div class="era"><small>'+esc(x[1])+'</small><h2>'+esc(x[2])+'</h2></div>')+f(e)}).join('');
 const names=ids=>ids.map(i=>P[i].short||P[i].name).join(' · '),portrait=i=>'<span class="portrait">'+(P[i].img?'<img alt="" src="'+P[i].img+'">':esc(P[i].name.split(' ').filter(s=>s[0]!=='(').map(x=>x[0]).filter((x,i,a)=>i===0||i===a.length-1).join('')))+'</span>';
 const row=(i,rel='')=>btn('person:'+i,portrait(i)+'<span><b>'+esc(P[i].name)+'</b><small>'+esc([rel||relation(i),P[i].dates].filter(Boolean).join(' · '))+'</small></span>'+icon('next'),'row');
-const relation=i=>{if(P[i].relation)return P[i].relation;const level=Math.floor(Math.log2(i));return 'Great-'+'great-'.repeat(Math.max(0,level-3))+'grand'+(i%2?'mother':'father')};
+const relation=i=>{if(P[i].relation)return P[i].relation;if(!+i)return 'Relative';const level=Math.floor(Math.log2(i));return 'Great-'+'great-'.repeat(Math.max(0,level-3))+'grand'+(i%2?'mother':'father')};
 const section=(s,n='')=>'<h3 class="section">'+s+'<small>'+n+'</small></h3>';
 const art=r=>r.img?'<img loading="lazy" alt="'+esc(r.title)+'" draggable="false" src="'+r.img+'">':'<span class="paper"><small>'+esc(r.type)+' · '+esc(r.year)+'</small><b>'+esc(r.title)+'</b>'+esc((r.quote||r.text).slice(0,125))+((r.quote||r.text).length>125?'…':'')+'</span>';
 const recordRow=r=>btn('record:'+R.indexOf(r),(r.img?'<img class="record" alt="" src="'+r.img+'">':icon('info'))+'<span><b>'+esc(r.title)+'</b><small>'+esc(r.year+' · '+r.source)+'</small></span>'+icon('next'),'row');
@@ -95,8 +95,14 @@ function openPanel(key,tab='Story',push=true){
  document.querySelector('.chosen')?.classList.remove('chosen');
  if(type==='place'){const ids=related(i);panel.innerHTML=top+'<div class="pad"><h1 style="margin:18px 0">'+esc(L[i][0])+'</h1><p class="bodycopy">'+esc(L[i][3])+'</p>'+btn('share','Share place','glass')+section('People',ids.length)+ids.map(j=>row(j)).join('')+section('Related records')+R.filter(r=>r.place===i||r.also?.includes(i)).map(recordRow).join('')+'</div>';return}
  const p=P[i],rs=R.filter(r=>r.ids.includes(i)),es=E.filter(e=>e.ids.includes(i)),ps=p.places||[];
- const kin=[];if(+i){for(const [j,rel] of [[i*2,'Father'],[i*2+1,'Mother'],[Math.floor(i/2),'Child']])if(P[j])kin.push(row(j,(P[j]?.uncertain||p.uncertain?'Proposed '+rel.toLowerCase():rel)));}
- for(const [j,rel] of Object.entries(p.kin||{}))kin.push(row(j,rel));
+ const family=new Map();
+ if(+i)for(const [j,rel] of [[i*2,'Father'],[i*2+1,'Mother'],[Math.floor(i/2),'Child']]){
+  if(!P[j])continue;
+  const proposed=rel==='Child'?p.uncertain:P[j].uncertain;
+  family.set(String(j),proposed?'Proposed '+rel.toLowerCase():rel);
+ }
+ for(const [j,rel] of Object.entries(p.kin||{}))family.set(j,rel);
+ const kin=Array.from(family,([j,rel])=>row(j,rel));
  document.querySelector('[data-id="'+i+'"]')?.classList.add('chosen');
  const story='<div class="bodycopy">'+esc(p.bio).replaceAll('\n','<br>')+'</div>'+(p.proof?'<div class="note">'+esc(p.proof)+'</div>':'');
  const records=rs.length?section('Artifacts',rs.length)+rs.map(recordRow).join(''):'<p class="note">From family recollection. No separate document is attached.</p>';
@@ -153,7 +159,7 @@ document.addEventListener('click',e=>{
  case 'tab':openPanel(selected,v,false);break;
  case 'show':view='Tree';if(!supported(v))supportedOnly=false;depth=99;render();{const b=document.querySelector('[data-id="'+v+'"]').getBoundingClientRect(),a=b.left+b.width/2,c=b.top+b.height/2;magnify(Math.max(1,Math.min(2,innerWidth/430)/zoom),a,c);x+=innerWidth/2-a;y+=innerHeight*.46-c;transform();document.querySelector('[data-id="'+v+'"]').classList.add('chosen')}break;
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=452c24c45cc0');break;case 'print':window.print();break;
  }
 });
 window.addEventListener('keydown',e=>{if(modal.open){if(modal.classList.contains('viewer')&&['ArrowRight','ArrowLeft'].includes(e.key))viewRecord(rec+(e.key==='ArrowRight'?1:-1));return}
