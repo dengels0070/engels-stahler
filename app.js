@@ -119,14 +119,14 @@ function familyTree(n){
   if(!id||supportedOnly&&P[id].uncertain)return;
   const tint=palette[i]||color;
   const next=[branch(i*2,level+1,tint),branch(i*2+1,level+1,tint)].filter(Boolean);
-  return {id,level,color:tint,next,subtitle:P[id].dates}
+  return {id,level,color:tint,next,subtitle:(!supportedOnly&&P[id].chartNote)||P[id].dates}
  }
  return branch(1,0,'#fffef8')
 }
 const label=(s,size,dy,c='')=>'<text y="'+dy+'" font-size="'+size+'" text-anchor="middle" class="'+c+'">'+esc(s)+'</text>';
 function personShape(id,body){
  const p=P[id];
- return '<g class="sector'+(p.uncertain?' uncertain':'')+'" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+(p.uncertain?' · Unconfirmed link':''))+'">'+body+'</g>'
+ return '<g class="sector'+(p.uncertain?' uncertain':'')+'" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+(!supportedOnly&&p.chartNote?' · '+p.chartNote:'')+(p.uncertain?' · Unconfirmed link':''))+'">'+body+'</g>'
 }
 function fanChart(root,n){
  const rad=d=>d*Math.PI/180,pt=(a,r)=>[Math.sin(rad(a))*r,-Math.cos(rad(a))*r];
@@ -150,7 +150,7 @@ function fanChart(root,n){
   const small=subtitle?Math.min(15,size*.75,width/(subtitle.length*.55)):0;
   const opacity=Math.max(.46,1-(level-1)*.077);
   return personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+label(name,size,subtitle?0:size*.32)+(subtitle?label(subtitle,small,small*1.16,'sub'):'')+'</g>');
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+label(name,size,subtitle?0:size*.32)+(subtitle?label(subtitle,small,small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'')+'</g>');
  }
  function draw(entry){
   return wedge(entry)+entry.next.map(draw).join('')
@@ -176,7 +176,7 @@ function pedigreeChart(root){
   next.forEach((parent,j)=>{
    lines+='<path class="branch-link'+(P[parent.id].uncertain?' proposed':'')+'" d="M'+[x+110,y]+'h17V'+ys[j]+'h17"/>'
   });
-  shapes+=personShape(id,'<g transform="translate('+x+' '+y+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+color+'" fill-opacity=".9"/>'+label(name,Math.min(21,355/name.length),subtitle?0:6)+(subtitle?label(subtitle,12,18,'sub'):'')+'</g>');
+  shapes+=personShape(id,'<g transform="translate('+x+' '+y+')"><rect x="-110" y="-32" width="220" height="64" rx="12" fill="'+color+'" fill-opacity=".9"/>'+label(name,Math.min(21,355/name.length),subtitle?0:6)+(subtitle?label(subtitle,12,18,subtitle===p.chartNote?'sub tentative':'sub'):'')+'</g>');
   return y
  }
  draw(root);
@@ -240,7 +240,9 @@ function openPanel(key,tab='Story',push=true){
  const showLabel=i===ancestor?'Show in tree':'Show '+(P[ancestor].short||P[ancestor].name).split(' ')[0]+' in tree';
  const treeLink=btn('show:'+ancestor,icon('fan')+' '+esc(showLabel));
  document.querySelector('[data-id="'+ancestor+'"]')?.classList.add('chosen');
- const story='<div class="bodycopy">'+esc(p.bio).replaceAll('\n','<br>')+'</div>'+(p.proof?'<div class="note">'+esc(p.proof)+'</div>':'');
+ const feature=p.featured&&rs.find(r=>r.id===p.featured);
+ const photo=feature?btn('record:'+R.indexOf(feature),art(feature)+'<span>'+esc(feature.title)+'</span>','featured-photo'):'';
+ const story=photo+'<div class="bodycopy">'+esc(p.bio).replaceAll('\n','<br>')+'</div>'+(p.proof?'<div class="note">'+esc(p.proof)+'</div>':'');
  const records=rs.length?section('Artifacts',recordCount(rs))+rs.map(recordRow).join(''):'<p class="note">From family recollection. No separate document is attached.</p>';
  const events=es.length?section('Life events')+es.map(e=>btn(e.ref?'record:'+R.findIndex(r=>r.id===e.ref):'tab:Story','<span><small>'+esc(e.year)+'</small><b>'+esc(e.title)+'</b>'+esc(e.text)+'</span>','row story')).join(''):'';
  const places=ps.map(j=>btn('place:'+j,esc(L[j][0])+icon('next'),'row')).join('');
@@ -261,7 +263,8 @@ function imageCredit(r){
 }
 function viewRecord(j){
  rec=(j+recordOrder.length)%recordOrder.length;const r=recordOrder[rec];
- dialog('<div class="light"><div class="vtools"><small>'+(rec+1)+' / '+recordOrder.length+'</small><div>'+round('info','info','Toggle details')+round('dismiss','x','Close')+'</div></div><div class="canvas">'+art(r,true)+'</div><div class="varrows">'+round('prev','prev','Previous artifact')+'<div>'+round('less','minus','Zoom out')+round('size','fit','Fit artifact')+round('more','plus','Zoom in')+'</div>'+round('next','next','Next artifact')+'</div></div><article><small>'+recordMeta(r,r.type)+'</small><h2>'+esc(r.title)+'</h2>'+imageCredit(r)+'<p>'+esc(r.text)+'</p>'+(r.quote?'<small>'+esc(r.label||'Excerpt')+'</small><blockquote dir="auto">'+esc(r.quote)+'</blockquote>':'')+'<p><small>'+esc(r.source)+'<br>'+esc(r.note||'')+'</small></p>'+(r.memoir?btn('memoir','Read journal selections','row'):r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noreferrer">Open source</a>':'')+r.ids.map(i=>row(i)).join('')+'</article>','viewer');
+ const references=(r.references||[]).map(([title,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+esc(title)+'</a>').join('');
+ dialog('<div class="light"><div class="vtools"><small>'+(rec+1)+' / '+recordOrder.length+'</small><div>'+round('info','info','Toggle details')+round('dismiss','x','Close')+'</div></div><div class="canvas">'+art(r,true)+'</div><div class="varrows">'+round('prev','prev','Previous artifact')+'<div>'+round('less','minus','Zoom out')+round('size','fit','Fit artifact')+round('more','plus','Zoom in')+'</div>'+round('next','next','Next artifact')+'</div></div><article><small>'+recordMeta(r,r.type)+'</small><h2>'+esc(r.title)+'</h2>'+imageCredit(r)+'<p>'+esc(r.text)+'</p>'+(r.quote?'<small>'+esc(r.label||'Excerpt')+'</small><blockquote dir="auto">'+esc(r.quote)+'</blockquote>':'')+'<p><small>'+esc(r.source)+'<br>'+esc(r.note||'')+'</small></p>'+(r.memoir?btn('memoir','Read journal selections','row'):r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noreferrer">Open source</a>':'')+(references?section('Additional sources')+references:'')+r.ids.map(i=>row(i)).join('')+'</article>','viewer');
  if(typeof shareFamily==='function')modal.querySelector('article').insertAdjacentHTML('afterbegin',btn('share','Share artifact','artifact-share'));
  if(recordOrder.length===1)for(const a of ['prev','next'])modal.querySelector('[data-action='+a+']').disabled=true;
  const el=$('.viewer .canvas'),obj=el.firstElementChild;let z=1,dx=0,dy=0;
@@ -348,7 +351,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=56faf1bc33ed');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=46e38876a445');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
