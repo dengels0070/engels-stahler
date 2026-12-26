@@ -67,21 +67,42 @@ function render(reset=true){
 function gestures(el,move,scale,click){
  const points=new Map();let last,drag=false;
  function position(){const [a,b]=points.values();return b?[(a[0]+b[0])/2,(a[1]+b[1])/2,Math.hypot(a[0]-b[0],a[1]-b[1])]:[...a,0]}
- el.onpointerdown=e=>{if(e.button!==0)return;if(!points.size)drag=false;points.set(e.pointerId,[e.clientX,e.clientY]);last=position();el.setPointerCapture(e.pointerId);$('#tip').hidden=true};
+ el.onpointerdown=e=>{if(e.button!==0)return;drag=points.size>0;points.set(e.pointerId,[e.clientX,e.clientY]);last=position();el.setPointerCapture(e.pointerId);$('#tip').hidden=true};
  el.onpointermove=e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,[e.clientX,e.clientY]);const p=position(),dx=p[0]-last[0],dy=p[1]-last[1];if(!drag&&Math.hypot(dx,dy)<4&&!p[2])return;drag=true;move(dx,dy);if(p[2]&&last[2])scale(p[2]/last[2],p[0],p[1]);last=p};
- el.onpointerup=e=>{points.delete(e.pointerId);if(points.size)last=position()};
+ function release(e){
+  if(!points.delete(e.pointerId))return;
+  if(e.type!=='pointerup')drag=true;
+  if(points.size)last=position()
+ }
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=release;
  // Opening the panel at pointerup can send the subsequent touch click into a record.
  if(click)el.onclick=e=>{if(!drag&&!points.size)click(document.elementFromPoint(e.clientX,e.clientY))};
- el.onpointercancel=()=>points.clear();el.onwheel=e=>{e.preventDefault();scale(Math.exp(-Math.sign(e.deltaY)*Math.min(.28,Math.abs(e.deltaY)*.003)),e.clientX,e.clientY)};
+ el.onwheel=e=>{e.preventDefault();scale(Math.exp(-Math.sign(e.deltaY)*Math.min(.28,Math.abs(e.deltaY)*.003)),e.clientX,e.clientY)};
 }
 function transform(){const g=$('#root');if(!g)return;g.setAttribute('transform','translate('+x+' '+y+') scale('+zoom+')');$('#pct').textContent=Math.round(zoom*100)+'%'}
-function magnify(f,a=innerWidth/2,b=innerHeight/2){$('.touchhelp')?.remove();const z=Math.max(.06,Math.min(7,zoom*f));x=a-(a-x)*z/zoom;y=b-(b-y)*z/zoom;zoom=z;transform();$('#tip').hidden=true}
-function fit(){
- $('.touchhelp')?.remove();
+function treeViewport(){
  const {minX,maxX,minY,maxY}=layout,top=innerWidth<841?112:92,bottom=innerWidth<841?147:96;
  const w=innerWidth-(innerWidth<600?16:56),h=Math.max(150,innerHeight-top-bottom);
- zoom=Math.min(w/(maxX-minX),h/(maxY-minY),1.75);
- x=innerWidth/2-(maxX+minX)*zoom/2;y=top+h/2-(minY+maxY)*zoom/2;transform()
+ return {cx:innerWidth/2,cy:top+h/2,fit:Math.min(w/(maxX-minX),h/(maxY-minY),1.75)}
+}
+function magnify(f,a=layout.viewport.cx,b=layout.viewport.cy){
+ $('.touchhelp')?.remove();$('#tip').hidden=true;
+ const min=matchMedia('(pointer:coarse)').matches?layout.viewport.fit:.06;
+ const z=Math.max(min,Math.min(7,zoom*f));
+ if(z===layout.viewport.fit&&f<1){fit();return}
+ x=a-(a-x)*z/zoom;y=b-(b-y)*z/zoom;zoom=z;transform()
+}
+function fit(){
+ $('.touchhelp')?.remove();
+ const {minX,maxX,minY,maxY,viewport}=layout;
+ zoom=viewport.fit;
+ x=viewport.cx-(maxX+minX)*zoom/2;y=viewport.cy-(maxY+minY)*zoom/2;transform()
+}
+function resizeTree(){
+ const prev=layout.viewport,next=layout.viewport=treeViewport();
+ // Mobile browser bars change the viewport height during navigation.
+ if(zoom<=prev.fit||zoom<=next.fit){fit();return}
+ if(prev.cx!==next.cx){x+=next.cx-prev.cx;y+=next.cy-prev.cy;transform()}
 }
 function focusTree(el){
  const b=el.getBoundingClientRect(),w=b.width/zoom,h=b.height/zoom;
@@ -168,6 +189,7 @@ function tree(reset){
  stage.innerHTML='<div class="canvas"><svg width="100%" height="100%"><g id="root">'+(fan?fanChart(root,n):pedigreeChart(root))+'</g></svg></div>';
  const box=$('#root').getBBox();
  layout={minX:box.x,maxX:box.x+box.width,minY:box.y,maxY:box.y+box.height};
+ layout.viewport=treeViewport();
  stage.insertAdjacentHTML('beforeend',btn('gens',supportedOnly?'Show unconfirmed links':'Dotted lines mark unconfirmed links','legend'));
  const canvas=$('.canvas');
  if(reset){
@@ -326,7 +348,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=923e5b21221b');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=56faf1bc33ed');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
@@ -335,7 +357,7 @@ window.addEventListener('keydown',e=>{if(modal.open){if(modal.classList.contains
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}
  if(view==='Tree'&&!e.metaKey&&!e.ctrlKey){if(e.key==='+'||e.key==='=')magnify(1.25);if(e.key==='-')magnify(.8);if(e.key==='0')fit()}
 });
-window.addEventListener('resize',()=>{hideMenu();if(view==='Tree')fit()});
+window.addEventListener('resize',()=>{hideMenu();if(view==='Tree')resizeTree()});
 const edition=document.querySelector('meta[name="engels-build"]').content;
 function familyURL(build){
  const url=new URL(location.href);
