@@ -46,6 +46,9 @@ dialog{border:0;padding:0;color:var(--ink);background:#fffefa;border-radius:24px
 }
 .artifact-share{border:1px solid #fff4;border-radius:24px;padding:9px 15px;margin-bottom:18px;font-size:13px;display:block}
 
+.viewer .image-credit{font-size:14px;line-height:1.5;color:#dbdbcf;border-left:2px solid #9da891;padding-left:13px;margin:0 0 20px}
+.viewer .image-credit a{display:block;width:fit-content;margin:7px 0 0;color:inherit}
+
 button.glass,.glass>button,.group>button{font-size:14px}
 button.glass.logo{font:italic 23px/1 var(--serif)}
 .actions:empty{display:none}
