@@ -138,14 +138,17 @@ function fanChart(root,n){
  const centerPerson=personShape(root.id,'<circle r="99" fill="#fffef8"/><clipPath id="photo"><rect x="-35" y="-62" width="70" height="70" rx="12"/></clipPath><image x="-35" y="-62" width="70" height="70" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" href="'+me.img+'"/>'+label(name,Math.min(24,334/name.length),38)+label(me.dates,14,58,'sub'));
  const occupied=new Set();
  // Siblings share an inset inside their relative’s wedge and never take an ancestor slot.
- function siblingInset(ids,cx,cy,angle){
-  const step=51;
+ function familyInset(ids,cx,cy,angle,compact,group){
+  const columns=compact?4:3,step=compact?39:51;
+  const width=step-4,height=compact?17:24;
   return '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+
    ids.map((id,j)=>{
-    const p=P[id],row=Math.floor(j/3),count=Math.min(3,ids.length-row*3);
-    const x=(j%3-(count-1)/2)*step,y=ids.length>3?21+row*29:38;
+    const p=P[id],row=Math.floor(j/columns),count=Math.min(columns,ids.length-row*columns);
+    const x=(j%columns-(count-1)/2)*step;
+    const y=group?14:compact?11+row*21:ids.length>3?21+row*29:38;
+    const first=p.short.split(' ')[0].split('-')[0];
     return '<g class="fan-sibling'+(p.uncertain?' uncertain':'')+'" transform="translate('+x+' '+y+')" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+' · '+p.relation)+'">'+
-     '<rect x="-23" y="-12" width="46" height="24" rx="6"/>'+label(p.short.split(' ')[0],13,4)+'</g>'
+     '<rect x="'+(-width/2)+'" y="'+(-height/2)+'" width="'+width+'" height="'+height+'" rx="5"/>'+label(first,Math.min(compact?11:13,(width-3)/(first.length*.54)),compact?3.5:4)+'</g>'
    }).join('')+'</g>'
  }
  function wedge(entry){
@@ -156,25 +159,27 @@ function fanChart(root,n){
   const mid=(a+b)/2,r=radius(level-1),R=radius(level),center=(r+R)/2;
   const [cx,cy]=pt(mid,center);
   const showFace=p.img&&!(supportedOnly&&p.supportedName);
-  const siblings=(p.fanSiblings||[]).filter(s=>!supportedOnly||supported(s));
+  const group=!!p.fanFamily;
+  const siblings=(p.fanFamily||p.fanSiblings||[]).filter(s=>!supportedOnly||supported(s));
+  const compact=level>=5&&siblings.length>0;
   const twoRows=siblings.length>3;
   const stacked=showFace&&level===4&&!twoRows;
   const tangent=stacked||level<=3&&rad(b-a)*center>180;
   const angle=tangent?mid:mid+(mid<0?90:-90);
-  const face=showFace?(tangent?62:twoRows?32:40):0;
+  const face=showFace?(compact?28:tangent?62:twoRows?32:40):0;
   const width=tangent?center*rad(b-a)*.82:150-(face?face+5:0);
   const height=tangent?130:2*(r+14)*Math.sin(rad(b-a)/2);
-  const size=Math.min([0,37,31,25,21,19,18,17][level]||16,width/((stacked?Math.max(...name.split(" ").map(w=>w.length)):name.length)*.53),height/(subtitle?2.15:1.22));
+  const size=Math.min(compact?15:40,[0,37,31,25,21,19,18,17][level]||16,width/((stacked?Math.max(...name.split(" ").map(w=>w.length)):name.length)*.53),height/(subtitle?2.15:1.22));
   const small=subtitle?Math.min(15,size*.75,width/(subtitle.length*.55)):0;
   const opacity=Math.max(.46,1-(level-1)*.077);
   const split=name.lastIndexOf(' ');
-  const lines=stacked?label(name.slice(0,split),size,-13)+label(name.slice(split+1),size,8):label(name,size,subtitle?0:size*.32);
-  const caption=subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
-  const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(tangent?-37:twoRows?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
-  const inset=siblings.length?siblingInset(siblings,cx,cy,angle):'';
-  const move=twoRows?((face?face+5:0)/2)+' -36':inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
+  const lines=group?label(name,16,-9):stacked?label(name.slice(0,split),size,-13)+label(name.slice(split+1),size,8):label(name,size,subtitle?0:size*.32);
+  const caption=group?label("Brother’s family",10,2,"sub"):subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
+  const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(compact?-26:tangent?-37:twoRows?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
+  const inset=siblings.length?familyInset(siblings,cx,cy,angle,compact,group):'';
+  const move=group?'0 0':compact?((face?face+5:0)/2)+' -27':twoRows?((face?face+5:0)/2)+' -36':inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
   return personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset?label(siblings.length>1?'Siblings':'Sibling',12,twoRows?1:15,'sub'):'')+'</g>')+inset;
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset&&!group?label(siblings.length>1?'Siblings':'Sibling',compact?10:12,compact?-4:twoRows?1:15,'sub'):'')+'</g>')+inset;
  }
  function draw(entry){
   return wedge(entry)+entry.next.map(draw).join('')
@@ -376,7 +381,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=e6fe2602008a');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=bd4bc829dc15');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
