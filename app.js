@@ -142,8 +142,9 @@ function fanChart(root,n){
   const step=51;
   return '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+
    ids.map((id,j)=>{
-    const p=P[id],x=(j-(ids.length-1)/2)*step;
-    return '<g class="fan-sibling'+(p.uncertain?' uncertain':'')+'" transform="translate('+x+' 38)" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+' · '+p.relation)+'">'+
+    const p=P[id],row=Math.floor(j/3),count=Math.min(3,ids.length-row*3);
+    const x=(j%3-(count-1)/2)*step,y=ids.length>3?21+row*29:38;
+    return '<g class="fan-sibling'+(p.uncertain?' uncertain':'')+'" transform="translate('+x+' '+y+')" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+' · '+p.relation)+'">'+
      '<rect x="-23" y="-12" width="46" height="24" rx="6"/>'+label(p.short.split(' ')[0],13,4)+'</g>'
    }).join('')+'</g>'
  }
@@ -155,10 +156,12 @@ function fanChart(root,n){
   const mid=(a+b)/2,r=radius(level-1),R=radius(level),center=(r+R)/2;
   const [cx,cy]=pt(mid,center);
   const showFace=p.img&&!(supportedOnly&&p.supportedName);
-  const stacked=showFace&&level===4;
+  const siblings=(p.fanSiblings||[]).filter(s=>!supportedOnly||supported(s));
+  const twoRows=siblings.length>3;
+  const stacked=showFace&&level===4&&!twoRows;
   const tangent=stacked||level<=3&&rad(b-a)*center>180;
   const angle=tangent?mid:mid+(mid<0?90:-90);
-  const face=showFace?(tangent?62:40):0;
+  const face=showFace?(tangent?62:twoRows?32:40):0;
   const width=tangent?center*rad(b-a)*.82:150-(face?face+5:0);
   const height=tangent?130:2*(r+14)*Math.sin(rad(b-a)/2);
   const size=Math.min([0,37,31,25,21,19,18,17][level]||16,width/((stacked?Math.max(...name.split(" ").map(w=>w.length)):name.length)*.53),height/(subtitle?2.15:1.22));
@@ -167,12 +170,11 @@ function fanChart(root,n){
   const split=name.lastIndexOf(' ');
   const lines=stacked?label(name.slice(0,split),size,-13)+label(name.slice(split+1),size,8):label(name,size,subtitle?0:size*.32);
   const caption=subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
-  const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(tangent?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
-  const siblings=(p.fanSiblings||[]).filter(s=>!supportedOnly||supported(s));
+  const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(tangent?-37:twoRows?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
   const inset=siblings.length?siblingInset(siblings,cx,cy,angle):'';
-  const move=inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
+  const move=twoRows?((face?face+5:0)/2)+' -36':inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
   return personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset?label(siblings.length>1?'Siblings':'Sibling',12,15,'sub'):'')+'</g>')+inset;
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset?label(siblings.length>1?'Siblings':'Sibling',12,twoRows?1:15,'sub'):'')+'</g>')+inset;
  }
  function draw(entry){
   return wedge(entry)+entry.next.map(draw).join('')
@@ -374,7 +376,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=4af9ad553c22');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=e6fe2602008a');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
