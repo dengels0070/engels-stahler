@@ -155,7 +155,8 @@ function fanChart(root,n){
 
  // Siblings share an inset inside their relative’s wedge and never take an ancestor slot.
  function familyInset(ids,cx,cy,angle,compact,group){
-  const columns=group?ids.length:compact?4:3,step=group?156/columns:compact?39:51;
+  const columns=group?ids.length:Math.max(compact?4:3,Math.ceil(ids.length/2));
+  const step=156/columns;
   const width=step-4,height=compact?17:24;
   return '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+
    ids.map((id,j)=>{
@@ -195,7 +196,7 @@ function fanChart(root,n){
   const inset=siblings.length?familyInset(siblings,cx,cy,angle,compact,group):'';
   const move=group?'0 0':compact?((face?face+5:0)/2)+' -27':twoRows?((face?face+5:0)/2)+' -36':inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
   return personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset&&!group?label(siblings.length>1?'Siblings':'Sibling',compact?10:12,compact?-4:twoRows?1:15,'sub'):'')+'</g>')+inset;
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset&&!group?label(p.insetLabel||(siblings.length>1?'Siblings':'Sibling'),compact?10:12,compact?-4:twoRows?1:15,'sub'):'')+'</g>')+inset;
  }
  function draw(entry){
   return wedge(entry)+entry.next.map(draw).join('')
@@ -400,7 +401,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=f3d3c0cd745b');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=5bbea32b0bc8');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
