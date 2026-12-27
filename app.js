@@ -137,6 +137,16 @@ function fanChart(root,n){
  const me=P[root.id],name=me.short||me.name;
  const centerPerson=personShape(root.id,'<circle r="99" fill="#fffef8"/><clipPath id="photo"><rect x="-35" y="-62" width="70" height="70" rx="12"/></clipPath><image x="-35" y="-62" width="70" height="70" preserveAspectRatio="xMidYMid slice" clip-path="url(#photo)" href="'+me.img+'"/>'+label(name,Math.min(24,334/name.length),38)+label(me.dates,14,58,'sub'));
  const occupied=new Set();
+ // Siblings share an inset inside their relative’s wedge and never take an ancestor slot.
+ function siblingInset(ids,cx,cy,angle){
+  const step=51;
+  return '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+
+   ids.map((id,j)=>{
+    const p=P[id],x=(j-(ids.length-1)/2)*step;
+    return '<g class="fan-sibling'+(p.uncertain?' uncertain':'')+'" transform="translate('+x+' 38)" role="button" tabindex="0" data-id="'+id+'" aria-label="'+esc(p.name+' · '+p.relation)+'">'+
+     '<rect x="-23" y="-12" width="46" height="24" rx="6"/>'+label(p.short.split(' ')[0],13,4)+'</g>'
+   }).join('')+'</g>'
+ }
  function wedge(entry){
   const {id,level,color,subtitle}=entry,p=P[id],name=chartName(p);
   occupied.add(slot(id));
@@ -158,9 +168,11 @@ function fanChart(root,n){
   const lines=stacked?label(name.slice(0,split),size,-13)+label(name.slice(split+1),size,8):label(name,size,subtitle?0:size*.32);
   const caption=subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
   const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(tangent?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
-  const move=face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
+  const siblings=(p.fanSiblings||[]).filter(s=>!supportedOnly||supported(s));
+  const inset=siblings.length?siblingInset(siblings,cx,cy,angle):'';
+  const move=inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
   return personShape(id,'<path d="'+arc(a,b,r,R)+'" fill="'+color+'" fill-opacity="'+opacity+'"/>'+
-   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g></g>');
+   '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+portrait+'<g transform="translate('+move+')">'+lines+caption+'</g>'+(inset?label(siblings.length>1?'Siblings':'Sibling',12,15,'sub'):'')+'</g>')+inset;
  }
  function draw(entry){
   return wedge(entry)+entry.next.map(draw).join('')
@@ -247,9 +259,10 @@ function openPanel(key,tab='Story',push=true){
  const siblingLink=siblings.length?btn('tab:Family','<b>'+(siblings.length===1?'Sibling':'Siblings')+'</b><span>'+preview.join(' · ')+'</span>'+icon('next'),'sibling-link'):'';
  let ancestor=i;
  while(P[ancestor].anchor)ancestor=P[ancestor].anchor;
- const showLabel=i===ancestor?'Show in tree':'Show '+(P[ancestor].short||P[ancestor].name).split(' ')[0]+' in tree';
- const treeLink=btn('show:'+ancestor,icon('fan')+' '+esc(showLabel));
- document.querySelector('[data-id="'+ancestor+'"]')?.classList.add('chosen');
+ const chartId=document.querySelector('.fan-sibling[data-id="'+i+'"]')?i:ancestor;
+ const showLabel=i===chartId?'Show in tree':'Show '+(P[ancestor].short||P[ancestor].name).split(' ')[0]+' in tree';
+ const treeLink=btn('show:'+chartId,icon('fan')+' '+esc(showLabel));
+ document.querySelector('[data-id="'+chartId+'"]')?.classList.add('chosen');
  const feature=p.featured&&rs.find(r=>r.id===p.featured);
  const photo=feature?btn('record:'+R.indexOf(feature),art(feature)+'<span>'+esc(feature.title)+'</span>','featured-photo'):'';
  const story=photo+'<div class="bodycopy">'+esc(p.bio).replaceAll('\n','<br>')+'</div>'+(p.proof?'<div class="note">'+esc(p.proof)+'</div>':'');
@@ -337,7 +350,7 @@ document.addEventListener('click',e=>{
  case 'memoir':readJournal();break;
  case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts<br>'+imageCount(R)+' with images</small>'+btn('images','Browse images')+btn('memoir','Rosalind’s journal')+btn('reset',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
  case 'images':view='Artifacts';mediaFilter='With images';filter='All branches';gmode='Gallery';render();break;
- case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Pale, unnamed spaces mark gaps in the family record. Open a profile and choose Family to see siblings and other relatives. A question mark beside a sibling’s name means the link is uncertain. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
+ case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Inside Tillie’s wedge, select a sibling to open their own record. Pale, unnamed spaces mark gaps in the family record. Open a profile and choose Family to see siblings and other relatives. A question mark beside a sibling’s name means the link is uncertain. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
  case 'mode':if(view==='Timeline')tmode=v;else gmode=v;render();break;
  case 'media':menu(t,mediaOptions.map(k=>btn('format:'+k,esc(k)+'<span>'+R.filter(r=>visible(r)&&matchesMedia(r,k)).length+'</span>',k===mediaFilter?'active':'')).join(''));break;
  case 'format':mediaFilter=v;render();break;
@@ -361,7 +374,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=b6148e39fb72');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=4af9ad553c22');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
@@ -405,6 +418,7 @@ function openSharedView(){
  view=type==='view'&&['Tree','Artifacts','Timeline','Places','Summary'].includes(id)?id:type==='place'?'Places':'Tree';
  const params=new URLSearchParams(location.search);
  if(type==='record')view='Artifacts';
+ if(type==='fan'){mode='Fan chart';supportedOnly=false;depth=99}
  if(view==='Artifacts'||view==='Timeline'){
   filter=['Engels','Stahler'].includes(params.get('branch'))?params.get('branch'):'All branches';
   if(view==='Artifacts'){
@@ -413,6 +427,19 @@ function openSharedView(){
   }else tmode=params.get('mode')==='Everything'?'Everything':'Highlights';
  }
  render();
+ if(type==='fan'&&Object.hasOwn(P,id)&&slot(id)){
+  // A branch includes its starting wedge and every occupied ancestor wedge beyond it.
+  const prefix=slot(id).toString(2);
+  const boxes=[...stage.querySelectorAll('.sector')].filter(el=>slot(el.dataset.id).toString(2).startsWith(prefix)).map(el=>el.getBoundingClientRect());
+  if(boxes.length){
+   const left=Math.min(...boxes.map(b=>b.left)),top=Math.min(...boxes.map(b=>b.top));
+   const right=Math.max(...boxes.map(b=>b.right)),bottom=Math.max(...boxes.map(b=>b.bottom));
+   const a=((left+right)/2-x)/zoom,c=((top+bottom)/2-y)/zoom;
+   zoom=Math.min(1.65,zoom*(innerWidth-36)/(right-left),zoom*Math.max(160,innerHeight-285)/(bottom-top));
+   x=layout.viewport.cx-a*zoom;y=layout.viewport.cy-c*zoom;transform();
+   $('.touchhelp')?.remove();
+  }
+ }
  if(type==='record'){
   const index=R.findIndex(r=>r.id===id);
   if(index>=0)openRecord(index);

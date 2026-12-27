@@ -66,6 +66,12 @@ dialog{border:0;padding:0;color:var(--ink);background:#fffefa;border-radius:24px
 .essay .family-photos figure{margin:0;min-width:0}
 .essay .family-photos img{width:100%;height:auto}
 
+.fan-sibling{cursor:pointer}
+.fan-sibling rect{fill:#fffaf3;stroke:#8a796c;stroke-width:1.2}
+.fan-sibling text{font-family:var(--serif);fill:var(--ink);pointer-events:none}
+.fan-sibling.uncertain rect{stroke:#59493f;stroke-width:2;stroke-dasharray:.1 4.5;stroke-linecap:round}
+.fan-sibling:is(:hover,:focus-visible,.chosen) rect{fill:white;stroke:#345442;stroke-width:2.4}
+
 button.glass,.glass>button,.group>button{font-size:14px}
 button.glass.logo{font:italic 23px/1 var(--serif)}
 .actions:empty{display:none}
