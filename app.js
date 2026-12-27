@@ -139,7 +139,7 @@ function fanChart(root,n){
  const occupied=new Set();
  // Siblings share an inset inside their relative’s wedge and never take an ancestor slot.
  function familyInset(ids,cx,cy,angle,compact,group){
-  const columns=compact?4:3,step=compact?39:51;
+  const columns=group?ids.length:compact?4:3,step=group?156/columns:compact?39:51;
   const width=step-4,height=compact?17:24;
   return '<g transform="translate('+cx+' '+cy+') rotate('+angle+')">'+
    ids.map((id,j)=>{
@@ -174,7 +174,7 @@ function fanChart(root,n){
   const opacity=Math.max(.46,1-(level-1)*.077);
   const split=name.lastIndexOf(' ');
   const lines=group?label(name,16,-9):stacked?label(name.slice(0,split),size,-13)+label(name.slice(split+1),size,8):label(name,size,subtitle?0:size*.32);
-  const caption=group?label("Brother’s family",10,2,"sub"):subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
+  const caption=group?label(p.fanFamilyLabel,10,2,"sub"):subtitle?label(subtitle,small,stacked?24:small*1.16,subtitle===p.chartNote?'sub tentative':'sub'):'';
   const portrait=face?'<clipPath id="face-'+id+'"><circle r="'+face/2+'"/></clipPath><g transform="translate('+(tangent?0:-76+face/2)+' '+(compact?-26:tangent?-37:twoRows?-37:0)+') rotate('+(-angle)+')"><image x="'+(-face/2)+'" y="'+(-face/2)+'" height="'+face+'" width="'+face+'" preserveAspectRatio="xMidYMid slice" clip-path="url(#face-'+id+')" href="'+p.img+'"/><circle r="'+face/2+'" fill="none" stroke="#fffaf3" stroke-width="2"/></g>':'';
   const inset=siblings.length?familyInset(siblings,cx,cy,angle,compact,group):'';
   const move=group?'0 0':compact?((face?face+5:0)/2)+' -27':twoRows?((face?face+5:0)/2)+' -36':inset?'0 -26':face?(tangent?'0 31':(face+5)/2+' 0'):'0 0';
@@ -357,7 +357,7 @@ document.addEventListener('click',e=>{
  case 'memoir':readJournal();break;
  case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts<br>'+imageCount(R)+' with images</small>'+btn('images','Browse images')+btn('memoir','Rosalind’s journal')+btn('reset',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
  case 'images':view='Artifacts';mediaFilter='With images';filter='All branches';gmode='Gallery';render();break;
- case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Inside Tillie’s wedge, select a sibling to open their own record. Pale, unnamed spaces mark gaps in the family record. Open a profile and choose Family to see siblings and other relatives. A question mark beside a sibling’s name means the link is uncertain. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
+ case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Select a small name inside a wedge to open a sibling or another relative. These names share the space without taking an ancestor’s place. Pale, unnamed spaces mark gaps in the family record. Open a profile and choose Family to see siblings and other relatives. A question mark beside a sibling’s name means the link is uncertain. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
  case 'mode':if(view==='Timeline')tmode=v;else gmode=v;render();break;
  case 'media':menu(t,mediaOptions.map(k=>btn('format:'+k,esc(k)+'<span>'+R.filter(r=>visible(r)&&matchesMedia(r,k)).length+'</span>',k===mediaFilter?'active':'')).join(''));break;
  case 'format':mediaFilter=v;render();break;
@@ -381,7 +381,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=de207a11a154');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=47c3e5437984');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
