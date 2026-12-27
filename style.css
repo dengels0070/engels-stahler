@@ -162,3 +162,22 @@ summary::-webkit-details-marker{display:none}
  .chapter{break-before:page}
  .chapter:first-of-type{break-before:auto}
 }
+
+/* Photographs and stories, following the reference design. */
+.cast{display:flex;align-items:center;gap:10px;margin-top:2px}.cast .faces{display:flex;flex-shrink:0}.cast .portrait{width:28px;height:28px;font-size:12px;box-shadow:0 0 0 2px var(--paper)}.cast .portrait+.portrait{margin-left:-7px}.cast small{color:var(--ink);margin:0}.cast i{color:var(--muted);font-style:normal}
+#panel .meta{font-size:12px;color:var(--muted);margin:-8px 0 16px}#panel .strip+.bodycopy{margin-top:18px}
+.gzoom button:not(.round){min-width:52px;padding:0 4px}
+.figs{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:26px 24px;margin:34px 0 26px}.essay .figs figure{margin:0;flex:0 1 auto;max-width:min(100%,300px)}.essay .figs figure:only-child{max-width:100%}.essay .figs img{max-height:300px;width:auto!important;margin:auto}.essay .figs button{width:auto!important}
+.essay .figs figcaption{font-size:15px;line-height:1.35;color:#47786f;text-wrap:balance}
+.essay .cite{white-space:nowrap}.essay sup{font:11px/0 var(--serif);margin-left:3px}.essay sup button{color:#47786f;text-decoration:none;padding:4px 1px}
+.essay .sure{font:12.5px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:var(--muted);letter-spacing:0;margin:-4px 0 0}
+.essay blockquote{margin:0 0 23px;padding-left:22px;font-style:italic}
+.chapter h3{margin-top:58px}.research{margin-top:62px}.research>small{display:block;padding-bottom:12px}.research .more h3{margin-top:40px}
+.viewer .side{position:absolute;top:50%;z-index:2;background:#2b2b27}.viewer .left{left:14px}.viewer .right{right:14px}
+.viewer .varrows{pointer-events:none;bottom:14px;justify-content:center;min-height:44px}.viewer .vcap{text-align:center;max-width:calc(100% - 330px)}.vcap b{display:block;font:italic 20px/1.2 var(--serif);letter-spacing:-.02em}.vcap small{display:block;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.viewer .vzoom{pointer-events:auto;position:absolute;right:0;bottom:0;display:flex;align-items:center;background:#2b2b27;border-radius:30px;padding:2px}.vzoom button{background:none!important;font-size:12px;min-width:44px;min-height:38px}.vzoom .round{width:38px;height:38px;min-width:0}
+.viewer .light>.canvas{inset:65px 60px 92px}
+@media(min-width:841px){.viewer article{margin:62px 14px 14px 0;border-radius:18px;padding:26px 24px 34px}
+ .gallery{grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--z,1)),1fr))}.artifact .art{height:calc(170px*var(--z,1))}}
+@media(min-width:841px) and (hover:hover){.gallery{gap:34px 34px}.gallery .artifact{text-align:center;gap:10px;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif}.gallery .artifact>span:last-child{opacity:0;transition:opacity .16s;min-height:46px}.gallery .artifact:is(:hover,:focus-visible)>span:last-child{opacity:1}.gallery .artifact small{margin:3px 0;font-weight:400}}
+@media(max-width:840px){.vcap{display:none}.viewer .light>.canvas{inset:58px 10px 56px}.gzoom{display:none}.essay .figs figure{max-width:100%}.cast small{font-size:12px}#stage[data-view] .chapter h3{font-size:25px;margin-top:44px}}

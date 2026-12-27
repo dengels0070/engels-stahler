@@ -9,6 +9,7 @@ const btn=(a,t,c='',title='')=>'<button class="'+c+'" data-action="'+esc(a)+'" '
 const round=(a,i,t)=>btn(a,icon(i),'round',t);
 const eraOf=e=>db.eras.findLast(x=>x[0]<=+e.year.match(/\d{4}/)[0]),eraList=(es,f)=>es.map((e,k)=>{const x=eraOf(e);return (k&&eraOf(es[k-1])===x?'':'<div class="era"><small>'+esc(x[1])+'</small><h2>'+esc(x[2])+'</h2></div>')+f(e)}).join('');
 const names=ids=>ids.map(i=>P[i].short||P[i].name).join(' · '),portrait=i=>'<span class="portrait">'+(P[i].img?'<img alt="" src="'+P[i].img+'">':esc(P[i].name.split(' ').filter(s=>s[0]!=='(').map(x=>x[0]).filter((x,i,a)=>i===0||i===a.length-1).join('')))+'</span>';
+const cast=ids=>'<span class="cast"><span class="faces">'+ids.slice(0,3).map(portrait).join('')+'</span><small>'+esc(ids.slice(0,3).map(i=>P[i].short||P[i].name).join(', '))+(ids.length>3?' <i>…and '+(ids.length-3)+(ids.length>4?' others':' other')+'</i>':'')+'</small></span>';
 const row=(i,rel='')=>btn('person:'+i,portrait(i)+'<span><b>'+esc(P[i].name)+'</b><small>'+esc([rel||relation(i),P[i].dates].filter(Boolean).join(' · '))+'</small></span>'+icon('next'),'row');
 const relation=i=>{if(P[i].relation)return P[i].relation;if(!+i)return 'Relative';const level=Math.floor(Math.log2(i));return 'Great-'+'great-'.repeat(Math.max(0,level-3))+'grand'+(i%2?'mother':'father')};
 const section=(s,n='')=>'<h3 class="section">'+s+'<small>'+n+'</small></h3>';
@@ -17,12 +18,16 @@ const mediaKind=r=>r.img?(r.imageKind||'Photo or scan'):'Text only';
 const recordMeta=(r,detail)=>esc([r.year,mediaKind(r)==='Photo or scan'||!r.img?'':r.imageKind,detail].filter(Boolean).join(' · '));
 const recordRow=r=>btn('record:'+R.indexOf(r),(r.img?'<img loading="lazy" class="record" alt="" src="'+r.thumb+'">':icon('info'))+'<span><b>'+esc(r.title)+'</b><small>'+recordMeta(r,r.source)+'</small></span>'+icon('next'),'row');
 let view='Tree',mode='Fan chart',gmode='Gallery',tmode='Highlights',depth=99,zoom=1,x=0,y=0,dispose=null,selected='',historyStack=[],rec=0,toastTime,layout,filter='All branches';
+let gzoom=1;
+function setGallery(z){gzoom=Math.max(.6,Math.min(2.4,z));$('.gallery').style.setProperty('--z',gzoom);$('#gpct').textContent=Math.round(gzoom*100)+'%'}
 let supportedOnly=false, mediaFilter='All artifacts', recordOrder=R, menuTrigger;
-const mediaKeys={'All artifacts':'all','With images':'images','Photos & scans':'scans','Excerpts':'excerpts','Related':'related','Text only':'text'};
+const isPhoto=r=>!!r.img&&/photo|portrait/i.test(r.type)&&!/grave|memorial/i.test(r.type);
+const mediaKeys={'All artifacts':'all','Photographs':'photographs','With images':'images','Photos & scans':'scans','Excerpts':'excerpts','Related':'related','Text only':'text'};
 const mediaOptions=Object.keys(mediaKeys).filter(option=>R.some(r=>matchesMedia(r,option)));
 function matchesMedia(r,option){
  if(option==='All artifacts')return true;
  if(option==='With images')return !!r.img;
+ if(option==='Photographs')return isPhoto(r);
  return mediaKind(r)===({'Photos & scans':'Photo or scan',Excerpts:'Source excerpt',Related:'Related record'}[option]||option);
 }
 const imageCount=items=>items.filter(r=>r.img).length;
@@ -56,12 +61,13 @@ function render(reset=true){
  controls.innerHTML=btn('filter',filter+icon('down'),'glass');
  if(view==='Artifacts'){
   toggle(['Gallery','Index'],gmode);
+  if(gmode==='Gallery')controls.innerHTML+='<div class="glass gzoom">'+round('gout','minus','Smaller images')+'<button id="gpct" data-action="greset" title="Reset image size">'+Math.round(gzoom*100)+'%</button>'+round('gin','plus','Larger images')+'</div>';
   const items=R.filter(r=>visible(r)&&matchesMedia(r,mediaFilter));
   controls.insertAdjacentHTML('afterbegin',btn('media',esc(mediaFilter)+' · '+items.length+icon('down'),'glass'));
-  stage.innerHTML=gmode==='Gallery'?'<div class="collection gallery">'+items.map(r=>btn('record:'+R.indexOf(r),'<span class="art">'+art(r)+'</span><span>'+esc(r.title)+'<small>'+recordMeta(r,r.type)+'</small></span>','artifact')).join('')+'</div>':'<div class="collection index">'+items.map(recordRow).join('')+'</div>';
+  stage.innerHTML=gmode==='Gallery'?'<div class="collection gallery" style="--z:'+gzoom+'">'+items.map(r=>btn('record:'+R.indexOf(r),'<span class="art">'+art(r)+'</span><span>'+esc(r.title)+'<small>'+recordMeta(r,r.type)+'</small></span>','artifact')).join('')+'</div>':'<div class="collection index">'+items.map(recordRow).join('')+'</div>';
  }else{
   toggle(['Highlights','Everything'],tmode);
-  stage.innerHTML='<div class="timeline">'+eraList(E.filter(e=>eventVisible(e,filter)),e=>btn(e.ref?'record:'+R.findIndex(r=>r.id===e.ref):'person:'+e.ids[0],'<span class="year">'+esc(e.year)+'</span><span class="art">'+(e.ref?art(R.find(r=>r.id===e.ref)):'')+'</span><span><h2>'+esc(e.title)+'</h2><p>'+esc(e.text)+'</p><small>'+esc(names(e.ids))+'</small></span>','moment'))+'</div>';
+  stage.innerHTML='<div class="timeline">'+eraList(E.filter(e=>eventVisible(e,filter)),e=>btn(e.ref?'record:'+R.findIndex(r=>r.id===e.ref):'person:'+e.ids[0],'<span class="year">'+esc(e.year)+'</span><span class="art">'+(e.ref?art(R.find(r=>r.id===e.ref)):'')+'</span><span><h2>'+esc(e.title)+'</h2><p>'+esc(e.text)+'</p>'+cast(e.ids)+'</span>','moment'))+'</div>';
  }
 }
 function summary(){
@@ -261,7 +267,7 @@ function openPanel(key,tab='Story',push=true){
  panel.hidden=false;panel.scrollTop=0;
  const top='<div class="closer">'+(historyStack.length?btn('back',icon('back')+' Back'):'<small>'+(type==='person'?'':'Places')+'</small>')+round('close','x','Close')+'</div>';
  document.querySelector('.chosen')?.classList.remove('chosen');
- if(type==='place'){const ids=related(i),records=R.filter(r=>r.place===i||r.also?.includes(i));panel.innerHTML=top+'<div class="pad"><h1 style="margin:18px 0">'+esc(L[i][0])+'</h1><p class="bodycopy">'+esc(L[i][3])+'</p>'+btn('share','Share place','glass')+section('People',ids.length)+ids.map(j=>row(j)).join('')+section('Related records',recordCount(records))+records.map(recordRow).join('')+'</div>';return}
+ if(type==='place'){const ids=related(i),records=R.filter(r=>r.place===i||r.also?.includes(i)),pics=records.filter(r=>r.img).sort((a,b)=>isPhoto(b)-isPhoto(a));panel.innerHTML=top+'<div class="pad"><h1 style="margin:18px 0">'+esc(L[i][0])+'</h1><p class="meta">'+ids.length+(ids.length===1?' person':' people')+' · '+records.length+(records.length===1?' record':' records')+(pics.length?' · '+pics.length+(pics.length===1?' image':' images'):'')+'</p>'+(pics.length?'<div class="strip">'+pics.map(r=>btn('record:'+R.indexOf(r),art(r),'',r.title)).join('')+'</div>':'')+'<p class="bodycopy">'+esc(L[i][3])+'</p>'+btn('share','Share place','glass')+section('People',ids.length)+ids.map(j=>row(j)).join('')+section('Related records',recordCount(records))+records.map(recordRow).join('')+'</div>';return}
  const p=P[i],rs=R.filter(r=>r.ids.includes(i)),es=E.filter(e=>e.ids.includes(i)),ps=p.places||[];
  const family=new Map();
  if(+i)for(const [j,rel] of [[i*2,'Father'],[i*2+1,'Mother'],[Math.floor(i/2),'Child']]){
@@ -309,11 +315,11 @@ function imageCredit(r){
 function viewRecord(j){
  rec=(j+recordOrder.length)%recordOrder.length;const r=recordOrder[rec];
  const references=(r.references||[]).map(([title,url])=>'<a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+esc(title)+'</a>').join('');
- dialog('<div class="light"><div class="vtools"><small>'+(rec+1)+' / '+recordOrder.length+'</small><div>'+round('info','info','Toggle details')+round('dismiss','x','Close')+'</div></div><div class="canvas">'+art(r,true)+'</div><div class="varrows">'+round('prev','prev','Previous artifact')+'<div>'+round('less','minus','Zoom out')+round('size','fit','Fit artifact')+round('more','plus','Zoom in')+'</div>'+round('next','next','Next artifact')+'</div></div><article><small>'+recordMeta(r,r.type)+'</small><h2>'+esc(r.title)+'</h2>'+imageCredit(r)+'<p>'+esc(r.text)+'</p>'+(r.quote?'<small>'+esc(r.label||'Excerpt')+'</small><blockquote dir="auto">'+esc(r.quote)+'</blockquote>':'')+'<p><small>'+esc(r.source)+'<br>'+esc(r.note||'')+'</small></p>'+(r.memoir?btn('memoir','Read manuscript excerpts','row'):r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noreferrer">Open source</a>':'')+(references?section('Additional sources')+references:'')+r.ids.map(i=>row(i)).join('')+'</article>','viewer');
+ dialog('<div class="light"><div class="vtools"><small>'+String(rec+1).padStart(4,'0')+' / '+recordOrder.length+'</small><div>'+round('info','info','Toggle details')+round('dismiss','x','Close')+'</div></div><div class="canvas">'+art(r,true)+'</div>'+btn('prev',icon('prev'),'round side left','Previous artifact')+btn('next',icon('next'),'round side right','Next artifact')+'<div class="varrows"><div class="vcap"><b>'+esc(r.title)+'</b><small>'+esc([r.year,r.source].filter(Boolean).join(' · '))+'</small></div><div class="vzoom">'+round('less','minus','Zoom out')+'<button id="vpct" data-action="size" title="Fit artifact">100%</button>'+round('more','plus','Zoom in')+'</div></div></div><article><small>'+recordMeta(r,r.type)+'</small><h2>'+esc(r.title)+'</h2>'+imageCredit(r)+'<p>'+esc(r.text)+'</p>'+(r.quote?'<small>'+esc(r.label||'Excerpt')+'</small><blockquote dir="auto">'+esc(r.quote)+'</blockquote>':'')+'<p><small>'+esc(r.source)+'<br>'+esc(r.note||'')+'</small></p>'+(r.memoir?btn('memoir','Read manuscript excerpts','row'):r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noreferrer">Open source</a>':'')+(references?section('Additional sources')+references:'')+r.ids.map(i=>row(i)).join('')+'</article>','viewer');
  if(typeof shareFamily==='function')modal.querySelector('article').insertAdjacentHTML('afterbegin',btn('share','Share artifact','artifact-share'));
  if(recordOrder.length===1)for(const a of ['prev','next'])modal.querySelector('[data-action='+a+']').disabled=true;
  const el=$('.viewer .canvas'),obj=el.firstElementChild;let z=1,dx=0,dy=0;
- const apply=()=>obj.style.transform='translate('+dx+'px,'+dy+'px) scale('+z+')';
+ const apply=()=>{obj.style.transform='translate('+dx+'px,'+dy+'px) scale('+z+')';$('#vpct').textContent=Math.round(z*100)+'%'};
  const scale=(f,a,b)=>{const rect=el.getBoundingClientRect(),k=Math.max(.5,Math.min(z*f,18))/z;dx+=((a??rect.left+rect.width/2)-rect.left-rect.width/2-dx)*(1-k);dy+=((b??rect.top+rect.height/2)-rect.top-rect.height/2-dy)*(1-k);z*=k;apply()};
  gestures(el,(a,b)=>{dx+=a;dy+=b;apply()},scale);
  modal.querySelector('[data-action=more]').onclick=()=>scale(1.4);modal.querySelector('[data-action=less]').onclick=()=>scale(1/1.4);modal.querySelector('[data-action=size]').onclick=()=>{z=1;dx=dy=0;apply()};
@@ -370,8 +376,8 @@ document.addEventListener('click',e=>{
  case 'view':view=v;render();break;
  case 'reset':filter='All branches';mediaFilter='All artifacts';mode='Fan chart';view='Tree';depth=99;supportedOnly=false;render();break;
  case 'memoir':readJournal();break;
- case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts<br>'+imageCount(R)+' with images</small>'+btn('images','Browse images')+btn('memoir','Rosalind’s manuscripts')+btn('reset',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
- case 'images':view='Artifacts';mediaFilter='With images';filter='All branches';gmode='Gallery';render();break;
+ case 'home':menu(t,'<small>Engels &amp; Stahler<br>'+Object.keys(P).length+' people · '+R.length+' artifacts<br>'+imageCount(R)+' with images</small>'+btn('photographs','Family photographs')+btn('images','Browse images')+btn('memoir','Rosalind’s manuscripts')+btn('reset',icon('fan')+' Reset tree')+btn('about',icon('info')+' About the records')+btn('download',icon('save')+' Download the PDF'));break;
+ case 'photographs':case 'images':view='Artifacts';mediaFilter=a==='images'?'With images':'Photographs';filter='All branches';gmode='Gallery';render();break;
  case 'about':dialog('<div class="closer"><h3>About this family tree</h3>'+round('dismiss','x','Close')+'</div><div class="pad bodycopy"><p>Compiled for the Engels and Stahler families in December 2026. Danny confirmed his parents and grandparents. Dotted outlines mark unconfirmed links. Open a name to see the evidence. Relatives beyond a proposed link depend on that link too.</p><p>Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Select a small name inside a wedge to open a sibling or another relative. These names share the space without taking an ancestor’s place. Each branch ends at the earliest relative we can name. Open a profile and choose Family to see siblings and other relatives. A question mark beside a sibling’s name means the link is uncertain. Drag to move, scroll or pinch to zoom, and choose a name for the family record.</p><p>Of the '+R.length+' artifacts, '+imageCount(R)+' include a photo, scan, source excerpt or related record. In Artifacts, choose With images to see them all. Excerpts show text or tables from a digital source. Related shows a different record that helps check the entry. Open a record to zoom in or follow its source link. Some FamilySearch links require sign-in. Two entries can refer to the same page. Typeset excerpts and research notes are reading copies. Source links open external sites.</p><small>Map data © Natural Earth and U.S. Census Bureau. Newsreader is distributed under the SIL Open Font License.</small></div>');break;
  case 'contents':menu(t,[...stage.querySelectorAll('.chapter h2')].map((h,i)=>btn('chapter:'+i,(i+1)+'. '+esc(h.textContent))).join(''));break;
  case 'chapter':{
@@ -390,6 +396,7 @@ document.addEventListener('click',e=>{
  case 'style':mode=v;render();break;
  case 'support':supportedOnly=!supportedOnly;depth=99;render();break;
  case 'gens':menu(t,'<small>'+levels(true)+' supported generations<br>Counting Danny as generation one<br>Dotted outlines mark unconfirmed links</small>'+btn('support',supportedOnly?'Include proposed links':'Hide proposed links')+Array.from({length:maxDepth()-1},(_,k)=>btn('depth:'+(k+2),(k+2)+' generations',k+2===Math.min(depth,maxDepth())?'active':'')).join(''));break;
+ case 'gin':setGallery(gzoom*1.25);break;case 'gout':setGallery(gzoom*.8);break;case 'greset':setGallery(1);break;
  case 'depth':depth=+v;render();fit();break;
  case 'fit':fit();break;case 'in':magnify(1.25);break;case 'out':magnify(.8);break;
  case 'close':closePanel();break;case 'back':{const prev=historyStack.pop();openPanel(prev.key,prev.tab,false);panel.scrollTop=prev.scroll;break}
@@ -401,7 +408,7 @@ document.addEventListener('click',e=>{
   focusTree(el);el.classList.add('chosen');break
  }
  case 'search':search();break;case 'dismiss':modal.close();break;case 'share':shareFamily();break;
- case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=2eca128027c9');break;case 'print':window.print();break;
+ case 'info':modal.classList.toggle('full');break;case 'prev':viewRecord(rec-1);break;case 'next':viewRecord(rec+1);break;case 'download':window.open('Engels-Stahler-Family.pdf?v=2c6f7e088143');break;case 'print':window.print();break;
  }
  if(origin&&!modal.open)document.querySelector('[data-action="'+origin+'"]')?.focus({preventScroll:true});
 });
