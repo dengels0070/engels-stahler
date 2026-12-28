@@ -1,5 +1,5 @@
 :HL["/engels-stahler/_next/static/chunks/29vxec07zemou.css","style"]
-:HL["/engels-stahler/style.css?v=3e4c6e020aee","style"]
+:HL["/engels-stahler/style.css?v=92e13897a051","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"N17fvu-7W0OrkrKmN66IF","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"7v3bR-XpnrxuBgswRqtXW","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
