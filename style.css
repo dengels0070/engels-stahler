@@ -192,20 +192,3 @@ summary::-webkit-details-marker{display:none}
 .comparison .tier-1{margin-left:18px;width:calc(100% - 18px)}
 .comparison .tier-2{margin-left:36px;width:calc(100% - 36px)}
 .comparison :is(.tier-1,.tier-2)::before{content:"";position:absolute;left:-10px;top:0;height:50%;width:10px;border:solid #b5aa92;border-width:0 0 1px 1px}
-
-/* The Sharhorod household shares Frank's chart, outside the ancestor slots. */
-.sh-branch text{font-family:var(--serif);text-anchor:middle;fill:#302c24;pointer-events:none}
-.sh-frame{fill:#faf5e9;stroke:#977545;stroke-width:2;stroke-dasharray:7 5}
-.sh-kin,.sh-hypothesis{fill:none;stroke:#7e725f;stroke-width:2}
-.sh-hypothesis{stroke:#976026;stroke-width:3;stroke-dasharray:6 5}
-.sh-branch .sh-title{font-size:28px;fill:#704619}
-.sh-person{cursor:pointer}
-.sh-person rect{fill:#fffef9;stroke:#b4a48b;stroke-width:1.4}
-.sh-person .sh-name{font-size:16px}
-.sh-person .sh-detail{font:12px system-ui,sans-serif;fill:#6a4e2d}
-.sh-candidate rect{fill:#fae2ba;stroke:#9b622a;stroke-width:2;stroke-dasharray:5 3}
-.sh-person:hover rect,.sh-person:focus-visible rect,.sh-person.chosen rect{stroke:#345442;stroke-width:3;fill:#ecf1e5}
-.sh-caption{fill:#f2e4c8}
-.sh-branch .sh-note{font-size:19px;fill:#603d17}
-.sh-zoom{color:#714922;border:1px dashed #ad8850;white-space:nowrap;font-weight:550}
-@media(min-width:841px) and (max-width:1000px){.sh-zoom{top:74px}}
