@@ -267,12 +267,14 @@ function Profile({
             <section className="jacobs-sources">
               <h3>Mark and his family</h3>
               <p>
-                The family accepts Mark as Movsha’s father. In 1816 the clerk wrote “Movsha Markovich Yakub.” The link to Nokhum rests on reading two
-                adjacent households in 1834 as one family.
+                The family accepts Movsha, Zelik and Faivish as sons of Mark. Could their father have been Marek Berelowicz, the elder of Kretinga?
+                The 1798 court entry names Marek and his fellow borrower Josel. It names no child of Marek.
               </p>
               {sourceLinks([
                 ["mark-family", "See the family diagram"],
                 ["kretinga-elder", "Could Berel be generation ten?"],
+                ["telsiai-summons", "Why the elders came to Telšiai"],
+                ["marek-1798", "Read the 1798 court entry"],
                 ["palanga-marek", "Compare the two Mareks"],
                 ["dorbiany-elders", "Who spoke for Darbėnai?"],
                 ["dorbiany-roll", "Find the town on leaf 190"],
@@ -288,24 +290,28 @@ function Profile({
               <button onClick={() => select("person:zelik-darbenai")}>
                 Zelik Yakub · family-confirmed son <ChevronRight className="icon" />
               </button>
+              <button onClick={() => select("person:faivish-mark")}>
+                Faivish Markovich Yakob · family-confirmed son <ChevronRight className="icon" />
+              </button>
               <button onClick={() => select("person:judel-darbenai")}>
                 Judel · provisional link <ChevronRight className="icon" />
               </button>
               <h3>Did Judel and Movsha share a father?</h3>
               <p>
-                Judel’s father was also called Marko. The 1784 tax list names Judel’s wife Krejna and his son Wigdor. It gives us no surname to
-                connect them to Movsha.
+                The 1764–65 census calls him Idel Jakubowicz, son of Jakub. The 1784 list calls him Judel Markowicz, son of Mark. His wife Krejna and
+                son Wigdor help identify him in both lists, but the clerks disagree about his father.
               </p>
               {sourceLinks([
+                ["idel-krena", "Find Krejna and Wigdor in both lists"],
                 ["judel-household", "Read household 14"],
                 ["judel-three-lists", "Compare the three lists"],
                 ["dorbiany-1756", "The 1756 estate inventory"],
                 ["dorbiany-1800", "One inventory, two dates"],
               ])}
-              <h3>Why the family accepts Mark</h3>
+              <h3>How Mark connects to Nokhum</h3>
               <p>
-                Movsha’s name, the surname Yakub and the order of the entries fit. The brothers appear under a different number and their earlier ages
-                come from a later count. Their missing 1818 entry could tell us whether the identification holds.
+                In 1834 the clerk listed Movsha son of Mark in household 44. Next came Iankel, Nokhum and Faivush, all sons of a Movsha, in household
+                45. The family reads those entries together. The sons’ original 1818 registration could help identify their grandfather.
               </p>
               {sourceLinks([
                 ["mark-households", "Compare the two entries"],
@@ -344,13 +350,14 @@ function Profile({
                 ["girsh-sons", "Girsh’s second wife and sons"],
                 ["seven-yakobs", "Seven names in a row"],
               ])}
-              <h3>Two men with a father named Mark</h3>
+              <h3>Three sons of Mark</h3>
               <p>
-                The family accepts Movsha and Zelik as brothers through Mark. Both appear in Darbėnai as sons of Mark with the surname Yakub. The
-                clerk recorded both as 61, an age two other men shared.
+                In 1816 the clerk listed Movsha and Zelik as 61. In 1834 he recorded that Faivish had been 59 in 1818. All three men appear in
+                Darbėnai with the surname Yakub and the patronymic Markovich.
               </p>
               {sourceLinks([
                 ["zelik-yakub", "Compare Movsha and Zelik"],
+                ["faivish-58", "Faivish in household 58"],
                 ["markus-zelik", "Follow Zelik’s son Markus"],
                 ["ziman-71", "Two marriages in the Ziman family?"],
                 ["judel-three-lists", "Compare the three lists"],
@@ -375,8 +382,8 @@ function Profile({
               ])}
               <h3>The town’s records</h3>
               <p>
-                The 1764 census covers just two leaves for this community. A petition after the fire of 1831 could name families who lost their homes.
-                We have the references for both. We don’t yet know whose names appear.
+                The 1764–65 census names families in Darbėnai, but we could not identify Movsha son of Mark among them. We have yet to see the
+                petition that followed the 1831 fire. It may name families who lost their homes.
               </p>
               {sourceLinks([
                 ["darbenai-1764", "The 1764 census reference"],

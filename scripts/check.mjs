@@ -188,6 +188,9 @@ try {
     await button("Close", ".viewer");
     for (const [caption, id] of [
       ["Could Berel be generation ten?", "kretinga-elder"],
+      ["Why the elders came to Telšiai", "telsiai-summons"],
+      ["Read the 1798 court entry", "marek-1798"],
+      ["Find Krejna and Wigdor in both lists", "idel-krena"],
       ["Compare the two Mareks", "palanga-marek"],
       ["Who spoke for Darbėnai?", "dorbiany-elders"],
       ["Find the town on leaf 190", "dorbiany-roll"],
@@ -230,6 +233,7 @@ try {
     await button("Who were Movsha’s parents?", "#panel");
     await loc("#panel h1").filter({ hasText: "Movsha Yakub of Darbėnai" }).waitFor();
     for (const [title, id] of [
+      ["Faivish in household 58", "faivish-58"],
       ["Compare Movsha and Zelik", "zelik-yakub"],
       ["Follow Zelik’s son Markus", "markus-zelik"],
       ["Two marriages in the Ziman family?", "ziman-71"],
