@@ -87,8 +87,14 @@ try {
     await loc(".branch-list > .branch-name").filter({ hasText: "Movsha Yakub of Darbėnai" }).click();
     await branchRow("movsha-darbenai").locator("[aria-current]").waitFor();
     await button("Expand Mark", "#branches");
-    assert.match(await branchRow("zelik-darbenai").innerText(), /Probable son/);
+    assert.match(await branchRow("zelik-darbenai").innerText(), /Son · family-confirmed/);
     await button("Expand Zelik Yakub", "#branches");
+    assert.match(await branchRow("sholom-levi").innerText(), /Son-in-law · family-confirmed/);
+    await branchRow("sholom-levi").locator(".branch-name").click();
+    await button("Sholom in household 13", "#panel");
+    assert.equal(await loc(".viewer h2").innerText(), "Sholom Levi in Zelik’s household");
+    await button("Close", ".viewer");
+    await button("Close", "#panel");
     await branchRow("markus-darbenai").locator(".branch-name").click();
     assert.equal(await loc("#panel h1").innerText(), "Markus (probably Yakob)");
     await button("Close", "#panel");
@@ -313,14 +319,14 @@ try {
         "mark-darbenai",
         [
           ["movsha-darbenai", "Son · family-confirmed"],
-          ["zelik-darbenai", "Probable son"],
+          ["zelik-darbenai", "Son · family-confirmed"],
           ["judel-darbenai", "Possible son · provisional"],
         ],
       ],
       [
         "movsha-darbenai",
         [
-          ["zelik-darbenai", "Probable brother"],
+          ["zelik-darbenai", "Brother · family-confirmed"],
           ["bliuma-darbenai", "Wife in 1816"],
           ["girsh-darbenai", "Son"],
         ],
@@ -368,7 +374,9 @@ try {
       [
         "zelik-darbenai",
         [
-          ["mark-darbenai", "Probable father"],
+          ["mark-darbenai", "Father · family-confirmed"],
+          ["movsha-darbenai", "Brother · family-confirmed"],
+          ["sholom-levi", "Son-in-law · family-confirmed"],
           ["markus-darbenai", "Son"],
         ],
       ],
@@ -381,7 +389,9 @@ try {
           ["rywka-darbenai", "Daughter-in-law"],
         ],
       ],
-      ["wigdor-darbenai", [["rywka-darbenai", "Probable wife"]]],
+      ["wigdor-darbenai", [["rywka-darbenai", "Wife · family-confirmed"]]],
+      ["rywka-darbenai", [["wigdor-darbenai", "Husband · family-confirmed"]]],
+      ["sholom-levi", [["zelik-darbenai", "Father-in-law · family-confirmed"]]],
     ]) {
       if (source !== "mark-darbenai") {
         await goto("#person:" + source);

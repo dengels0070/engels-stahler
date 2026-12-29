@@ -286,7 +286,7 @@ function Profile({
                 Movsha · family-confirmed son <ChevronRight className="icon" />
               </button>
               <button onClick={() => select("person:zelik-darbenai")}>
-                Zelik Yakub · probable son <ChevronRight className="icon" />
+                Zelik Yakub · family-confirmed son <ChevronRight className="icon" />
               </button>
               <button onClick={() => select("person:judel-darbenai")}>
                 Judel · provisional link <ChevronRight className="icon" />
@@ -346,8 +346,8 @@ function Profile({
               ])}
               <h3>Two men with a father named Mark</h3>
               <p>
-                Movsha and Zelik were probably brothers. They shared a surname and patronymic in the same town. The clerk gave both men an age of 61,
-                but two other men had the same age.
+                The family accepts Movsha and Zelik as brothers through Mark. Both appear in Darbėnai as sons of Mark with the surname Yakub. The
+                clerk recorded both as 61, an age two other men shared.
               </p>
               {sourceLinks([
                 ["zelik-yakub", "Compare Movsha and Zelik"],
@@ -405,7 +405,7 @@ function Profile({
               ])}
             </section>
           )}
-          {["judel-darbenai", "zelik-darbenai", "krejna-darbenai", "wigdor-darbenai"].includes(id) && (
+          {["judel-darbenai", "zelik-darbenai", "krejna-darbenai", "wigdor-darbenai", "rywka-darbenai", "sholom-levi"].includes(id) && (
             <section className="jacobs-sources">
               {id === "judel-darbenai" && (
                 <>
@@ -417,8 +417,11 @@ function Profile({
                   </button>
                 </>
               )}
+              {id === "zelik-darbenai" && sourceLinks([["zelik-yakub", "Compare Movsha and Zelik"]])}
               {sourceLinks([
-                id === "zelik-darbenai" ? ["zelik-yakub", "Compare Movsha and Zelik"] : ["judel-household", "Read household 14"],
+                id === "zelik-darbenai" || id === "sholom-levi"
+                  ? ["sholom-household", "Sholom in household 13"]
+                  : ["judel-household", "Read household 14"],
                 ["mark-family", "See the family diagram"],
               ])}
               <button onClick={() => select("person:mark-darbenai")}>
