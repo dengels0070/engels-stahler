@@ -265,12 +265,15 @@ function Profile({
           )}
           {id === "mark-darbenai" && (
             <section className="jacobs-sources">
-              <h3>Mark and his family</h3>
+              <h3>Was the elder of Kretinga our Mark?</h3>
               <p>
-                The family accepts Movsha, Zelik and Faivish as sons of Mark. Could their father have been Marek Berelowicz, the elder of Kretinga?
-                The 1798 court entry names Marek and his fellow borrower Josel. It names no child of Marek.
+                Movsha, Zelik and Faivish each appear as a son of Mark. In nearby Kretinga, a witness named Marek Berelowicz as one of two men
+                managing a Jewish brotherhood’s funds. We know who worked with Marek. We still need a record connecting him to one of the brothers.
               </p>
               {sourceLinks([
+                ["mark-and-marek", "Compare the three brothers with the elder"],
+                ["marek-funds", "Read the witness’s testimony"],
+                ["kretinga-plots", "The 1797 sale in Kretinga"],
                 ["mark-family", "See the family diagram"],
                 ["kretinga-elder", "Could Berel be generation ten?"],
                 ["telsiai-summons", "Why the elders came to Telšiai"],
@@ -316,7 +319,6 @@ function Profile({
               </p>
               {sourceLinks([
                 ["mark-households", "Compare the two entries"],
-                ["kretinga-plots", "The 1797 sale in Kretinga"],
                 ["movsha-bliuma", "Bliuma and Fruma in 1816"],
                 ["dorbiany-map", "Explore the 1781 town map"],
                 ["dorbiany-markus", "Find Judel in the map key"],

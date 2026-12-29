@@ -187,6 +187,8 @@ try {
     assert.equal(await loc(".viewer h2").innerText(), "Were there two Movshas?");
     await button("Close", ".viewer");
     for (const [caption, id] of [
+      ["Compare the three brothers with the elder", "mark-and-marek"],
+      ["Read the witness’s testimony", "marek-funds"],
       ["Could Berel be generation ten?", "kretinga-elder"],
       ["Why the elders came to Telšiai", "telsiai-summons"],
       ["Read the 1798 court entry", "marek-1798"],
@@ -686,6 +688,8 @@ try {
       "markus-1859",
       "marek-1798",
       "majewski-1794",
+      "mark-and-marek",
+      "marek-funds",
       "jankiel-freida",
       "izral-1784",
       "sholom-elder",
