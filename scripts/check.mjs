@@ -460,9 +460,45 @@ try {
         [
           ["markus-kretinga", "Husband · family-confirmed"],
           ["izak-kretinga", "Father · family-confirmed"],
+          ["abram-izak", "Brother · family-confirmed"],
         ],
       ],
-      ["brajna-darbenai", [["jakub-markus", "Husband · family-confirmed"]]],
+      [
+        "izak-kretinga",
+        [
+          ["michal-izak", "Father · family-confirmed"],
+          ["freida-izak", "Wife · family-confirmed"],
+          ["abram-izak", "Son · family-confirmed"],
+          ["chaja-kretinga", "Daughter · family-confirmed"],
+        ],
+      ],
+      [
+        "abram-izak",
+        [
+          ["izak-kretinga", "Father · family-confirmed"],
+          ["chaja-kretinga", "Sister · family-confirmed"],
+          ["zlatka-abram", "Wife · family-confirmed"],
+        ],
+      ],
+      ["michal-izak", [["izak-kretinga", "Son · family-confirmed"]]],
+      ["freida-izak", [["izak-kretinga", "Husband · family-confirmed"]]],
+      ["zlatka-abram", [["abram-izak", "Husband · family-confirmed"]]],
+      [
+        "brajna-darbenai",
+        [
+          ["jakub-markus", "Husband · family-confirmed"],
+          ["jossel-irszowicz", "Son · family-confirmed"],
+        ],
+      ],
+      [
+        "jossel-irszowicz",
+        [
+          ["brajna-darbenai", "Mother · family-confirmed"],
+          ["hirsz-jossel", "Father · family-confirmed"],
+          ["jakub-markus", "Stepfather · family-confirmed"],
+        ],
+      ],
+      ["hirsz-jossel", [["jossel-irszowicz", "Son · family-confirmed"]]],
       ["wigdor-darbenai", [["rywka-darbenai", "Wife · family-confirmed"]]],
       ["rywka-darbenai", [["wigdor-darbenai", "Husband · family-confirmed"]]],
       [
@@ -544,6 +580,7 @@ try {
       "zelik-yakub",
       "markus-zelik",
       "marko-poll",
+      "izak-1784",
       "fannie-straight",
       "harris-households",
       "pauline-cohen",
