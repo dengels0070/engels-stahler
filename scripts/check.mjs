@@ -413,6 +413,16 @@ try {
         ],
       ],
       ["ginda-sholom", [["sholom-levi", "Father · family-confirmed"]]],
+      [
+        "wife-third58",
+        [
+          ["third-faivish", "Probable husband"],
+          ["faivus-elka", "Son"],
+          ["sora-elka", "Daughter"],
+        ],
+      ],
+      ["faivus-elka", [["wife-third58", "Mother"]]],
+      ["sora-elka", [["wife-third58", "Mother"]]],
       ["jakub-markus", [["brajna-darbenai", "Wife · family-confirmed"]]],
       ["brajna-darbenai", [["jakub-markus", "Husband · family-confirmed"]]],
       ["wigdor-darbenai", [["rywka-darbenai", "Wife · family-confirmed"]]],
