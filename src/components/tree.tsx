@@ -1,4 +1,4 @@
-import { Network, ChevronDown, Layers, Maximize, Minus, Plus, ChartPie } from "lucide-react";
+import { ChevronDown, Layers, Maximize, Minus, Plus } from "lucide-react";
 import { useLayoutEffect, useRef, useState, useEffectEvent, useMemo, memo } from "react";
 
 import { gestures } from "@/lib/gestures";
@@ -39,6 +39,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
     const el = canvas.current!,
       g = root.current!,
       box = g.getBBox(),
+      portrait = g.querySelector<SVGGElement>(".fan-home"),
       tooltip = tip.current!;
     const controller = new AbortController(),
       opts = { signal: controller.signal };
@@ -50,30 +51,44 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
         bottom = innerWidth < 841 ? 150 : 93;
       const w = innerWidth - (innerWidth < 600 ? 16 : 56),
         h = Math.max(150, innerHeight - top - bottom);
-      return { cx: innerWidth / 2, cy: top + h / 2, fit: Math.min(w / box.width, h / box.height, 1.75) };
+      // Center the portrait when there is room on both sides of the fan.
+      const centered = fan && innerWidth >= 841;
+      const width = centered ? 2 * Math.max(-box.x, box.x + box.width) : box.width;
+      return { cx: innerWidth / 2, cy: top + h / 2, fit: Math.min(w / width, h / box.height, 1.75), centered };
     }
     let v = viewport();
+    // A requested branch can span the phone even when its scale is small.
+    let framed = false;
     function transform() {
       tooltip.hidden = true;
       help.current!.hidden = true;
       g.setAttribute("transform", `translate(${x} ${y}) scale(${z})`);
-      g.classList.toggle("overview", fan && z < 0.59);
-      g.classList.toggle("mini", fan && z < 0.28);
+      const simplified = fan && !framed && z < 0.9;
+      g.classList.toggle("simplified", simplified);
+      g.classList.toggle("overview", simplified && z < Math.max(0.5, Math.min(0.75, v.fit * 1.05)));
+      g.classList.toggle("mini", simplified && z < 0.2);
+      // Only the six first names inherit this size. Cap it to keep them inside their wedges.
+      if (simplified) g.setAttribute("font-size", String(Math.min(80, Math.max(43, 10 / z))));
+      portrait?.setAttribute("transform", `scale(${Math.min(1.35, Math.max(1, 0.19 / z))})`);
       pct.current!.textContent = Math.round(z * 100) + "%";
     }
     function fit() {
+      g.classList.remove("fade-labels");
+      framed = false;
       z = v.fit;
-      x = v.cx - (box.x + box.width / 2) * z;
+      x = v.centered ? v.cx : v.cx - (box.x + box.width / 2) * z;
       y = v.cy - (box.y + box.height / 2) * z;
       transform();
     }
-    function zoom(f: number, a = v.cx, b = v.cy) {
+    function zoom(f: number, a = v.cx, b = v.cy, fade = true) {
+      g.classList.toggle("fade-labels", fade);
       const min = matchMedia("(pointer:coarse)").matches ? v.fit : 0.06;
       const next = Math.max(min, Math.min(7, z * f));
       if (next === v.fit && f < 1) {
         fit();
         return;
       }
+      if (f < 1) framed = false;
       x = a - ((a - x) * next) / z;
       y = b - ((b - y) * next) / z;
       z = next;
@@ -105,6 +120,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
         const a = ((left + right) / 2 - x) / z,
           b = ((top + bottom) / 2 - y) / z;
         z = Math.min(1.65, (z * (innerWidth - 36)) / (right - left), (z * Math.max(160, innerHeight - 285)) / (bottom - top));
+        framed = true;
         x = v.cx - a * z;
         y = v.cy - b * z;
         transform();
@@ -133,7 +149,8 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
     el.addEventListener(
       "pointermove",
       (e) => {
-        const hovered = (e.target as Element).closest<SVGGElement>("[data-id], [data-branch]")?.dataset;
+        const node = (e.target as Element).closest<SVGGElement>("[data-id], [data-branch]");
+        const hovered = node?.dataset;
         const id = hovered?.branch || hovered?.id;
         if (!id || e.buttons || e.pointerType !== "mouse") {
           tooltip.hidden = true;
@@ -141,7 +158,12 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
         }
         const p = db.people[id];
         tooltip.firstElementChild!.textContent = hovered?.branch ? "Explore " + p.name + "’s branch" : p.name;
-        tooltip.lastElementChild!.textContent = [p.dates, p.birthplace, p.uncertain ? "Unconfirmed link" : ""]
+        const overview = g.classList.contains("overview");
+        tooltip.lastElementChild!.textContent = [
+          !overview && p.dates,
+          !overview && p.birthplace,
+          (p.uncertain || node?.classList.contains("uncertain")) && "Unconfirmed link",
+        ]
           .filter((s) => s && s !== "Unknown" && s !== "Private")
           .join(" · ");
         tooltip.hidden = false;
@@ -155,8 +177,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
       "keydown",
       (e) => {
         if (e.metaKey || e.ctrlKey || document.querySelector("dialog[open], #branches")) return;
-        if (["+", "="].includes(e.key)) zoom(1.25);
-        if (e.key === "-") zoom(0.8);
+        if (["+", "=", "-"].includes(e.key)) zoom(e.key === "-" ? 0.8 : 1.25, v.cx, v.cy, false);
         if (e.key === "0") fit();
       },
       opts,
@@ -210,9 +231,6 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
           </g>
         </svg>
       </div>
-      <button className="branch-launch" onClick={() => explore(chosen || "1")}>
-        <Network className="icon" /> Explore branches <span>{db.ids.length}</span>
-      </button>
       <div id="tip" ref={tip} hidden>
         <b />
         <span />
@@ -319,7 +337,9 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
             </>
           }
         >
-          <ChartPie className="icon" />
+          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 13a10 10 0 0 1 20 0l-10 7zM5 6l7 14 7-14M12 3v17" strokeLinejoin="round" />
+          </svg>
           <span className="compact">{fan ? "Fan chart" : "Pedigree"}</span>
           <ChevronDown className="icon" />
         </Menu>

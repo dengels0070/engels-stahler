@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Search, Share, Layers, Download, Minus, Plus } from "lucide-react";
+import { ChevronDown, Network, Search, Share, Layers, Download, Minus, Plus } from "lucide-react";
 import { useEffect, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { branches, formats, indexArchive, matches, views, type Family } from "@/lib/archive";
@@ -39,6 +39,7 @@ function Explorer({ db, build }: { db: Family; build: string }) {
   const { view, branch, media, index, everything } = route;
   const panel = stack.at(-1)?.key;
   const record = overlay && typeof overlay === "object" && "items" in overlay ? overlay.items[overlay.index] : null;
+  const chosen = panel?.startsWith("person:") ? panel.slice(7) : focus?.branch ? undefined : focus?.id;
   const selection = record
     ? "record:" + record.id
     : (panel ?? (branchId ? "branches:" + branchId : view === "Tree" && focus?.branch ? "fan:" + focus.id : undefined));
@@ -154,12 +155,7 @@ function Explorer({ db, build }: { db: Family; build: string }) {
     <FamilyContext value={{ db, select, show, share, explore, open: (r, list = db.records) => show({ items: list, index: list.indexOf(r) }) }}>
       <main id="stage" data-view={view}>
         {view === "Tree" && (
-          <Tree
-            key={reset + "-" + (focus?.id || "home") + (focus?.branch ? "-branch" : "")}
-            focus={focus}
-            chosen={panel?.startsWith("person:") ? panel.slice(7) : focus?.branch ? undefined : focus?.id}
-            close={() => update([])}
-          />
+          <Tree key={reset + "-" + (focus?.id || "home") + (focus?.branch ? "-branch" : "")} focus={focus} chosen={chosen} close={() => update([])} />
         )}
         {view === "Places" && <Places build={build} />}
         {view === "Summary" && <Summary titles={titles} />}
@@ -210,6 +206,18 @@ function Explorer({ db, build }: { db: Family; build: string }) {
           ))}
         </div>
         <div className="tools">
+          {view === "Tree" && (
+            <Button
+              variant="glass"
+              className="branch-launch"
+              aria-label="Explore branches"
+              title="Explore branches"
+              onClick={() => explore(chosen || "1")}
+            >
+              <Network className="icon" />
+              <span>Branches</span>
+            </Button>
+          )}
           <Button variant="glass" aria-label="Search" onClick={() => show("search")}>
             <Search className="icon" />
             <span>Search</span>

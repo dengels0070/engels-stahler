@@ -56,18 +56,31 @@ try {
     const ids = await loc('.sector:not([data-id^="sh-"])').evaluateAll((els) => els.map((el) => el.dataset.id));
     const expected = Object.keys(data.people).filter((id) => Number(id) || data.people[id].slot);
     assert.deepEqual(ids.toSorted(), expected.toSorted());
-    const fanLabels = await loc(".sector").evaluateAll((els) => els.map((el) => el.textContent));
+    const visibleNames = () => loc("#root text:visible").allTextContents();
+    const fanLabels = await visibleNames();
+    assert.deepEqual(fanLabels.toSorted(), [data.people[1].short, ...[2, 3, 4, 5, 6, 7].map((id) => data.people[id].short.split(" ")[0])].toSorted());
+    assert.equal(await count("#root image:visible"), 1);
+    assert.equal(await count(".fan-sibling:visible, .branch-plus:visible"), 0);
     console.log({
       width,
       people: Object.keys(data.people).length,
       artifacts: data.records.length,
       sectors: ids.length,
       siblings: await count(".fan-sibling"),
-      labels: fanLabels.slice(0, 5),
+      labels: fanLabels,
     });
     if (!process.argv[2]) await page.screenshot({ path: "/tmp/engels-next-" + width + ".png" });
     const transform = () => loc("#root").getAttribute("transform");
     const fit = await transform();
+    for (let i = 0; i < 12 && !(await loc(".fan-name").first().isVisible()); i++) await page.keyboard.press("+");
+    assert((await visibleNames()).includes(data.people[8].short));
+    assert.equal(await count(".fan-sibling:visible"), 0);
+    for (let i = 0; i < 4 && !(await loc(".fan-sibling").first().isVisible()); i++) await page.keyboard.press("+");
+    assert((await visibleNames()).includes(data.people[4].dates));
+    assert(await loc(".fan-sibling").first().isVisible());
+    await button("Fit tree");
+    assert.deepEqual(await visibleNames(), fanLabels);
+    assert.equal(await transform(), fit);
     await click(".branch-launch");
     const branchRow = (id) => loc(`#branches [data-person="${id}"]`);
     await button("Expand all", "#branches");
@@ -1011,7 +1024,7 @@ try {
     assert.equal(await count(".sector"), ids.length + 5);
     await button("Chart style");
     await button("Fan chart");
-    await loc(".fan-sibling").first().waitFor();
+    await loc(".fan-anchor").first().waitFor();
     await button("Zoom in");
     await button("Fit tree");
     await click('.sector[data-id="1"] circle');

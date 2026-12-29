@@ -4,7 +4,9 @@ import type { ReactNode } from "react";
 import type { Family } from "@/lib/archive";
 import { cn } from "@/lib/utils";
 
-const palette: Record<number, string> = { 2: "#d1c4ae", 3: "#b2c8d4", 4: "#d7cbb7", 5: "#c7dfbb", 6: "#bdcfdb", 7: "#ddc4c0" };
+const palette: Record<number, string> = { 2: "#d1c3b1", 3: "#b7c9d5", 4: "#d1c3b1", 5: "#bcdab6", 6: "#b7c9d5", 7: "#d9bbbb" };
+// Leave room for the portrait and the two rings that anchor the overview.
+const radius = (level: number) => 172 + 170 * level + 30 * Math.min(level, 2);
 const rad = (d: number) => (d * Math.PI) / 180;
 const point = (a: number, r: number) => [Math.sin(rad(a)) * r, -Math.cos(rad(a)) * r];
 const arc = (a: number, b: number, r: number, R: number) =>
@@ -186,8 +188,8 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
       a = lane === undefined ? -105 + (start - 2 ** level) * step : lane * step,
       b = a + (loneParent ? 2 : 1) * step;
     const mid = (a + b) / 2,
-      r = 100 + 170 * (level - 1),
-      R = r + 170,
+      r = radius(level - 1),
+      R = radius(level),
       center = (r + R) / 2;
     const [cx, cy] = point(mid, center);
     const [ex, ey] = point(mid, R);
@@ -254,8 +256,8 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
         {shape(
           entry,
           <>
-            <path d={arc(a, b, r, R)} style={narrow ? { strokeWidth: 1.5 } : undefined} fill={color} fillOpacity={1 - (level - 1) * 0.063} />
-            <g transform={transform}>
+            <path d={arc(a, b, r, R)} style={narrow ? { strokeWidth: 1.5 } : undefined} fill={color} fillOpacity={1 - (level - 1) * 0.064} />
+            <g transform={transform} className="fan-detail">
               {face > 0 && (
                 <>
                   <clipPath id={"face-" + id}>
@@ -283,6 +285,17 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
                 !group &&
                 label(p.insetLabel || (siblings.length > 1 ? "Siblings" : "Sibling"), compact ? 10 : 12, compact ? -4 : twoRows ? 1 : 15, "sub")}
             </g>
+            {level <= 5 && (
+              <g transform={transform} aria-hidden="true" className={level <= 2 ? "fan-anchor" : "fan-name"}>
+                {level <= 2 ? (
+                  <text textAnchor="middle" y="0.32em">
+                    {name.split(" ")[0]}
+                  </text>
+                ) : (
+                  label(name, Math.min(level === 3 ? 26 : 20, (level === 3 ? 400 : 270) / name.length), 6)
+                )}
+              </g>
+            )}
           </>,
         )}
         {familyInset(siblings, transform, group, compact, twoRows)}
@@ -296,13 +309,15 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
       {shape(
         root,
         <>
-          <circle r="99" fill="#fffef8" />
-          <clipPath id="photo">
-            <rect x="-35" y="-62" width="70" height="70" rx="12" />
-          </clipPath>
-          <image x="-35" y="-62" width="70" height="70" preserveAspectRatio="xMidYMid slice" clipPath="url(#photo)" href={me.img} />
-          {label(root.name, Math.min(24, 334 / root.name.length), 38)}
-          {label(me.dates, 14, 58, "sub")}
+          <circle r="171" fill="var(--paper)" />
+          <g className="fan-home">
+            <clipPath id="photo">
+              <rect x="-62" y="-74" width="124" height="124" rx="15" />
+            </clipPath>
+            <image x="-62" y="-74" width="124" height="124" preserveAspectRatio="xMidYMid slice" clipPath="url(#photo)" href={me.img} />
+            {label(root.name, Math.min(32, 446 / root.name.length), 90)}
+            {label(me.dates, 18, 117, "sub")}
+          </g>
         </>,
       )}
       {root.next.map(wedge)}
