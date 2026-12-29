@@ -177,10 +177,14 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
   function wedge(entry: Entry): ReactNode {
     const { level, color, id, name, subtitle, lane, family } = entry,
       p = P[id];
-    // Use the fixed pedigree slot even when its neighboring parent is unknown.
-    const step = lane === undefined ? 210 / 2 ** level : 210 / 64,
-      a = lane === undefined ? -105 + (slot(id) - 2 ** level) * step : lane * step,
-      b = a + step;
+    // At generation eleven a single slot is only six units wide. A lone parent
+    // can use both halves of the child's arc without overlapping another entry.
+    const index = slot(id),
+      loneParent = lane === undefined && level >= 10 && !bySlot.has(index ^ 1),
+      step = lane === undefined ? 210 / 2 ** level : 210 / 64,
+      start = loneParent ? index - (index % 2) : index,
+      a = lane === undefined ? -105 + (start - 2 ** level) * step : lane * step,
+      b = a + (loneParent ? 2 : 1) * step;
     const mid = (a + b) / 2,
       r = 100 + 170 * (level - 1),
       R = r + 170,

@@ -413,8 +413,25 @@ function Profile({
             </section>
           )}
           <div className="bodycopy whitespace-pre-line">{p.bio}</div>
+          {id === "isaac-provisional" && (
+            <section className="jacobs-sources">
+              <h3>Follow the evidence</h3>
+              {sourceLinks([
+                ["plunge-1721", "Read the 1721 inventory entry"],
+                ["jakub-plunge", "Compare Marek’s household in 1765"],
+              ])}
+              <button onClick={() => select("person:jakub-provisional")}>
+                Jakub · possible son · provisional <ChevronRight className="icon" />
+              </button>
+            </section>
+          )}
           {id === "jakub-provisional" && (
             <section className="jacobs-sources">
+              <h3>Who was Jakub’s father?</h3>
+              <p>A 1721 inventory lists a homeowner whose name likely means Jakub, son of Isaac. We don’t know whether he was Marek’s father.</p>
+              <button onClick={() => select("person:isaac-provisional")}>
+                Isaac · possible father · provisional <ChevronRight className="icon" />
+              </button>
               <h3>Two households to compare</h3>
               <p>The family accepts the relationships within these households. We still don’t know whether either man was our Mark.</p>
               <button onClick={() => select("person:marek-plunge")}>
