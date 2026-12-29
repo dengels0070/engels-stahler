@@ -415,6 +415,14 @@ function Profile({
           <div className="bodycopy whitespace-pre-line">{p.bio}</div>
           {id === "jakub-provisional" && (
             <section className="jacobs-sources">
+              <h3>Two households to compare</h3>
+              <p>The family accepts the relationships within these households. We still don’t know whether either man was our Mark.</p>
+              <button onClick={() => select("person:marek-plunge")}>
+                Marek, son of Jakub and Seynia <ChevronRight className="icon" />
+              </button>
+              <button onClick={() => select("person:pesia-wulf")}>
+                Pesia and Markus in Darbėnai <ChevronRight className="icon" />
+              </button>
               <h3>Why the link is provisional</h3>
               {sourceLinks([
                 ["jakub-plunge", "Read the 1765 entry in Plungė"],
@@ -426,6 +434,27 @@ function Profile({
                 Mark · possible son · provisional <ChevronRight className="icon" />
               </button>
             </section>
+          )}
+          {["marek-plunge", "jakub-plunge-father", "seynia-plunge", "icel-leybowicz"].includes(id) && (
+            <section className="jacobs-sources">
+              <h3>The Plungė household</h3>
+              {id === "marek-plunge" ? (
+                <button onClick={() => select("person:icel-leybowicz")}>
+                  Icel Leybowicz · lodger <ChevronRight className="icon" />
+                </button>
+              ) : (
+                <button onClick={() => select("person:marek-plunge")}>
+                  Marek Jakubowicz · head of household <ChevronRight className="icon" />
+                </button>
+              )}
+              {sourceLinks([
+                ["jakub-plunge", "Read the 1765 entry in Plungė"],
+                ["plunge-64", "Marek and Icel in 1784"],
+              ])}
+            </section>
+          )}
+          {["pesia-wulf", "markus-pesia"].includes(id) && (
+            <section className="jacobs-sources">{sourceLinks([["pesse-pesia", "See Pesse in the Darbėnai census"]])}</section>
           )}
           {["girsh-darbenai", "ginda-movsha-darbenai", "ginda-girsh-darbenai", "ester-girsh-darbenai"].includes(id) && (
             <section className="jacobs-sources">

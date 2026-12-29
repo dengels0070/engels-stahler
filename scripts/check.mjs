@@ -80,7 +80,7 @@ try {
     assert.match(await branchRow("jakub-provisional").innerText(), /Possible father · provisional/);
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
-    for (const id of ["marek-elder", "jankiel-dawidowicz", "hirsz-dawidowicz"]) {
+    for (const id of ["marek-elder", "jankiel-dawidowicz", "hirsz-dawidowicz", "marek-plunge", "icel-leybowicz", "pesia-wulf"]) {
       assert.match(await branchRow(id).innerText(), /kinship unknown/);
       assert.equal(data.people["mark-darbenai"].kin[id], undefined);
     }
@@ -169,6 +169,21 @@ try {
     assert.notEqual(await jakub.locator("path").evaluate((el) => getComputedStyle(el).strokeDasharray), "none");
     await goto("#person:jakub-provisional");
     assert.match(await loc("#panel .profile small").innerText(), /Possible father of Mark · provisional · generation 10/);
+    assert.deepEqual(data.people["jakub-provisional"].kin, { "mark-darbenai": "Possible son · provisional" });
+    assert.deepEqual(data.people["icel-leybowicz"].kin, {});
+    await button("Marek, son of Jakub and Seynia", "#panel");
+    await button("Icel Leybowicz · lodger", "#panel");
+    await button("Marek and Icel in 1784", "#panel");
+    assert.match(await loc(".viewer").innerText(), /two unnamed sons/);
+    await button("Close", ".viewer");
+    await goto("#person:jakub-provisional");
+    await button("Pesia and Markus in Darbėnai", "#panel");
+    await button("See Pesse in the Darbėnai census", "#panel");
+    await loc('.viewer img[src*="record-pesse-pesia"]')
+      .first()
+      .evaluate((img) => img.decode());
+    await button("Close", ".viewer");
+    await goto("#person:jakub-provisional");
     await button("Read the 1765 entry in Plungė", "#panel");
     await loc('.viewer img[src*="record-jakub-plunge"]')
       .first()
@@ -387,6 +402,29 @@ try {
           ["judel-darbenai", "Possible son · provisional"],
         ],
       ],
+      [
+        "marek-plunge",
+        [
+          ["jakub-plunge-father", "Father · family-confirmed"],
+          ["seynia-plunge", "Mother · family-confirmed"],
+        ],
+      ],
+      [
+        "jakub-plunge-father",
+        [
+          ["marek-plunge", "Son · family-confirmed"],
+          ["seynia-plunge", "Wife · family-confirmed"],
+        ],
+      ],
+      [
+        "seynia-plunge",
+        [
+          ["marek-plunge", "Son · family-confirmed"],
+          ["jakub-plunge-father", "Husband · family-confirmed"],
+        ],
+      ],
+      ["pesia-wulf", [["markus-pesia", "Husband · family-confirmed"]]],
+      ["markus-pesia", [["pesia-wulf", "Wife · family-confirmed"]]],
       ["jakub-provisional", [["mark-darbenai", "Possible son · provisional"]]],
       [
         "movsha-darbenai",
@@ -717,6 +755,8 @@ try {
       "majewski-1794",
       "jakub-plunge",
       "plunge-widow",
+      "plunge-64",
+      "pesse-pesia",
       "yakub-name",
       "grandfather-names",
       "third-name-test",
