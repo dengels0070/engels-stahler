@@ -416,6 +416,33 @@ try {
           ["sholom-levi", "Son-in-law · family-confirmed"],
           ["rokha-darbenai", "Daughter · family-confirmed"],
           ["markus-darbenai", "Son"],
+          ["iosel-zelik", "Probable son"],
+          ["iankel-zelik", "Possible son · provisional"],
+        ],
+      ],
+      [
+        "iosel-zelik",
+        [
+          ["zelik-darbenai", "Probable father"],
+          ["mira-57", "Wife"],
+          ["zelik-iosel", "Son"],
+          ["ryfka-iosel57", "Daughter · name tentative"],
+        ],
+      ],
+      [
+        "iankel-zelik",
+        [
+          ["zelik-darbenai", "Possible father · provisional"],
+          ["nison-iankel", "Son"],
+          ["maryasha-47", "Probable wife"],
+          ["sesna-iankel", "Daughter · name tentative"],
+        ],
+      ],
+      [
+        "nison-iankel",
+        [
+          ["iankel-zelik", "Father"],
+          ["wife-47", "Probable wife"],
         ],
       ],
       [
