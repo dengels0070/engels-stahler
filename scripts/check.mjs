@@ -78,7 +78,11 @@ try {
     assert.deepEqual(Object.fromEntries(all), Object.fromEntries(Object.entries(data.people).map(([id, p]) => [id, p.name])));
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
-    assert.deepEqual(Object.keys(data.people["jakub-markus"].kin), ["brajna-darbenai"]);
+    assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
+    assert.equal(data.people["jakub-markus"].kin["judel-darbenai"], undefined);
+    assert.equal(data.people["mark-darbenai"].kin["izak-kretinga"], undefined);
+    assert.equal(data.people["markus-kretinga"].kin["movsha-darbenai"], undefined);
+    assert.equal(data.people["mowsza-jankiel"].kin["zelik-darbenai"], undefined);
     assert.equal(data.people["rokha-darbenai"].kin["ginda-sholom"], undefined);
     await button("Collapse all", "#branches");
     assert.equal(await count("#branches [data-person]"), 3);
@@ -416,14 +420,48 @@ try {
       [
         "wife-third58",
         [
-          ["third-faivish", "Probable husband"],
+          ["third-faivish", "Husband · family-confirmed"],
           ["faivus-elka", "Son"],
           ["sora-elka", "Daughter"],
         ],
       ],
       ["faivus-elka", [["wife-third58", "Mother"]]],
       ["sora-elka", [["wife-third58", "Mother"]]],
-      ["jakub-markus", [["brajna-darbenai", "Wife · family-confirmed"]]],
+      [
+        "third-faivish",
+        [
+          ["faivish-mark", "Father · family-confirmed"],
+          ["wife-third58", "Wife · family-confirmed"],
+          ["faivus-elka", "Son · family-confirmed"],
+          ["sora-elka", "Daughter · family-confirmed"],
+        ],
+      ],
+      [
+        "jakub-markus",
+        [
+          ["brajna-darbenai", "Wife · family-confirmed"],
+          ["chaja-jakub", "Daughter · family-confirmed"],
+          ["jossel-irszowicz", "Stepson · family-confirmed"],
+          ["mowsza-jankiel", "Son"],
+        ],
+      ],
+      [
+        "ber-izakowicz",
+        [
+          ["judel-darbenai", "Brother-in-law · family-confirmed"],
+          ["chanka-ber", "Wife · family-confirmed"],
+          ["chaim-ber", "Son · family-confirmed"],
+          ["gitte-ber", "Daughter · family-confirmed"],
+        ],
+      ],
+      ["mowsza-jankiel", [["bluma-dorbiany", "Wife · family-confirmed"]]],
+      [
+        "chaja-kretinga",
+        [
+          ["markus-kretinga", "Husband · family-confirmed"],
+          ["izak-kretinga", "Father · family-confirmed"],
+        ],
+      ],
       ["brajna-darbenai", [["jakub-markus", "Husband · family-confirmed"]]],
       ["wigdor-darbenai", [["rywka-darbenai", "Wife · family-confirmed"]]],
       ["rywka-darbenai", [["wigdor-darbenai", "Husband · family-confirmed"]]],
