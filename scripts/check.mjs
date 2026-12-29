@@ -89,6 +89,14 @@ try {
     await button("Expand Mark", "#branches");
     assert.match(await branchRow("zelik-darbenai").innerText(), /Son · family-confirmed/);
     await button("Expand Zelik Yakub", "#branches");
+    assert.match(await branchRow("rokha-darbenai").innerText(), /Daughter · family-confirmed/);
+    await branchRow("rokha-darbenai").locator(".branch-name").click();
+    assert.equal(await loc("#panel h1").innerText(), "Rokha");
+    assert.match(await loc("#panel .bodycopy").innerText(), /spelling of her name is uncertain/);
+    await button("Sholom in household 13", "#panel");
+    assert.match(await loc(".viewer").innerText(), /Rokha/);
+    await button("Close", ".viewer");
+    await button("Close", "#panel");
     assert.match(await branchRow("sholom-levi").innerText(), /Son-in-law · family-confirmed/);
     await branchRow("sholom-levi").locator(".branch-name").click();
     await button("Sholom in household 13", "#panel");
@@ -377,6 +385,7 @@ try {
           ["mark-darbenai", "Father · family-confirmed"],
           ["movsha-darbenai", "Brother · family-confirmed"],
           ["sholom-levi", "Son-in-law · family-confirmed"],
+          ["rokha-darbenai", "Daughter · family-confirmed"],
           ["markus-darbenai", "Son"],
         ],
       ],
@@ -391,7 +400,20 @@ try {
       ],
       ["wigdor-darbenai", [["rywka-darbenai", "Wife · family-confirmed"]]],
       ["rywka-darbenai", [["wigdor-darbenai", "Husband · family-confirmed"]]],
-      ["sholom-levi", [["zelik-darbenai", "Father-in-law · family-confirmed"]]],
+      [
+        "sholom-levi",
+        [
+          ["zelik-darbenai", "Father-in-law · family-confirmed"],
+          ["rokha-darbenai", "Wife"],
+        ],
+      ],
+      [
+        "rokha-darbenai",
+        [
+          ["zelik-darbenai", "Father · family-confirmed"],
+          ["sholom-levi", "Husband"],
+        ],
+      ],
     ]) {
       if (source !== "mark-darbenai") {
         await goto("#person:" + source);

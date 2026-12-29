@@ -405,7 +405,9 @@ function Profile({
               ])}
             </section>
           )}
-          {["judel-darbenai", "zelik-darbenai", "krejna-darbenai", "wigdor-darbenai", "rywka-darbenai", "sholom-levi"].includes(id) && (
+          {["judel-darbenai", "zelik-darbenai", "krejna-darbenai", "wigdor-darbenai", "rywka-darbenai", "sholom-levi", "rokha-darbenai"].includes(
+            id,
+          ) && (
             <section className="jacobs-sources">
               {id === "judel-darbenai" && (
                 <>
@@ -419,7 +421,7 @@ function Profile({
               )}
               {id === "zelik-darbenai" && sourceLinks([["zelik-yakub", "Compare Movsha and Zelik"]])}
               {sourceLinks([
-                id === "zelik-darbenai" || id === "sholom-levi"
+                id === "zelik-darbenai" || id === "sholom-levi" || id === "rokha-darbenai"
                   ? ["sholom-household", "Sholom in household 13"]
                   : ["judel-household", "Read household 14"],
                 ["mark-family", "See the family diagram"],
