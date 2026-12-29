@@ -267,10 +267,14 @@ function Profile({
             <section className="jacobs-sources">
               <h3>Who was Mark’s father?</h3>
               <p>
-                The Kretinga elder Marek was a son of Berel. We still need to connect him to one of Mark’s three sons in Darbėnai. The name Yakub
-                offers another clue, but we don’t know which ancestor first used it.
+                Jakub is a possibility for generation ten. The name Yakub appears in the brothers’ records, but we don’t know when the family began
+                using it. Berel remains another possibility if Mark was the elder of Kretinga.
               </p>
+              <button onClick={() => select("person:jakub-provisional")}>
+                Jakub · possible father · provisional <ChevronRight className="icon" />
+              </button>
               {sourceLinks([
+                ["jakub-plunge", "Four children in Plungė"],
                 ["yakub-name", "Does Yakub tell us who Mark’s father was?"],
                 ["third-name-test", "Could we predict the last name?"],
                 ["mark-jakubowicz", "Two men whose names fit in 1765"],
@@ -409,6 +413,20 @@ function Profile({
             </section>
           )}
           <div className="bodycopy whitespace-pre-line">{p.bio}</div>
+          {id === "jakub-provisional" && (
+            <section className="jacobs-sources">
+              <h3>Why the link is provisional</h3>
+              {sourceLinks([
+                ["jakub-plunge", "Read the 1765 entry in Plungė"],
+                ["mark-jakubowicz", "Compare the two candidates"],
+                ["plunge-widow", "Which Mark left a widow in Plungė?"],
+                ["yakub-name", "How the Yakub name passed down"],
+              ])}
+              <button onClick={() => select("person:mark-darbenai")}>
+                Mark · possible son · provisional <ChevronRight className="icon" />
+              </button>
+            </section>
+          )}
           {["girsh-darbenai", "ginda-movsha-darbenai", "ginda-girsh-darbenai", "ester-girsh-darbenai"].includes(id) && (
             <section className="jacobs-sources">
               {sourceLinks([

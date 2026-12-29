@@ -209,10 +209,11 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
     const split = name.lastIndexOf(" ");
     // Keep short labels readable in the narrow outermost wedges.
     const inline = height < 22 && (subtitle === "Provisional" || subtitle === "Family-confirmed") && name.length <= 6;
+    const narrow = inline && height < 14;
     const lines = inline ? (
-      <text textAnchor="middle" fontSize={14} y={4}>
+      <text textAnchor="middle" fontSize={narrow ? 9 : 14} y={narrow ? 3 : 4}>
         {name}
-        <tspan fontSize={12} className="sub tentative">
+        <tspan fontSize={narrow ? 8 : 12} className="sub tentative">
           {" "}
           · {subtitle}
         </tspan>
@@ -249,7 +250,7 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
         {shape(
           entry,
           <>
-            <path d={arc(a, b, r, R)} fill={color} fillOpacity={1 - (level - 1) * 0.063} />
+            <path d={arc(a, b, r, R)} style={narrow ? { strokeWidth: 1.5 } : undefined} fill={color} fillOpacity={1 - (level - 1) * 0.063} />
             <g transform={transform}>
               {face > 0 && (
                 <>

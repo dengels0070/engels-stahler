@@ -77,6 +77,7 @@ try {
     assert.equal(all.length, Object.keys(data.people).length);
     assert.deepEqual(Object.fromEntries(all), Object.fromEntries(Object.entries(data.people).map(([id, p]) => [id, p.name])));
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
+    assert.match(await branchRow("jakub-provisional").innerText(), /Possible father · provisional/);
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
     for (const id of ["marek-elder", "jankiel-dawidowicz", "hirsz-dawidowicz"]) {
@@ -163,6 +164,22 @@ try {
       console.log(width, "Mark solid link", dash);
     };
     await solid(mark.locator("path"));
+    const jakub = loc('.sector.uncertain[data-id="jakub-provisional"]');
+    assert.deepEqual(await jakub.locator("text").allTextContents(), ["Jakub · Provisional"]);
+    assert.notEqual(await jakub.locator("path").evaluate((el) => getComputedStyle(el).strokeDasharray), "none");
+    await goto("#person:jakub-provisional");
+    assert.match(await loc("#panel .profile small").innerText(), /Possible father of Mark · provisional · generation 10/);
+    await button("Read the 1765 entry in Plungė", "#panel");
+    await loc('.viewer img[src*="record-jakub-plunge"]')
+      .first()
+      .evaluate((img) => img.decode());
+    await button("Close", ".viewer");
+    await button("Which Mark left a widow in Plungė?", "#panel");
+    assert.match(await loc(".viewer").innerText(), /son of Moses/);
+    await button("Close", ".viewer");
+    await button("Mark · possible son · provisional", "#panel");
+    await button("Jakub · possible father · provisional", "#panel");
+    assert.equal(await loc("#panel h1").innerText(), "Jakub");
     await goto("#record:kretinga-elder");
     assert.equal(await loc(".viewer h2").innerText(), "Two towns, two elders");
     await loc('.viewer img[src*="record-kretinga-elder"]')
@@ -187,6 +204,7 @@ try {
     assert.equal(await loc(".viewer h2").innerText(), "Were there two Movshas?");
     await button("Close", ".viewer");
     for (const [caption, id] of [
+      ["Four children in Plungė", "jakub-plunge"],
       ["Does Yakub tell us who Mark’s father was?", "yakub-name"],
       ["Compare 223 households in 1784", "grandfather-names"],
       ["Could we predict the last name?", "third-name-test"],
@@ -312,6 +330,7 @@ try {
     await button("Zoom to Moses Jacobs · parents");
     console.log(width, "clean chart, age sources, household and branch passed");
     for (const [child, parent, label] of [
+      ["mark-darbenai", "jakub-provisional", "Possible father · provisional"],
       ["movsha-darbenai", "mark-darbenai", "Father · family-confirmed"],
       ["16", "32", "Father · family-confirmed"],
       ["32", "jacobsohn-father", "Father · family-confirmed"],
@@ -361,12 +380,14 @@ try {
       [
         "mark-darbenai",
         [
+          ["jakub-provisional", "Possible father · provisional"],
           ["movsha-darbenai", "Son · family-confirmed"],
           ["zelik-darbenai", "Son · family-confirmed"],
           ["faivish-mark", "Son · family-confirmed"],
           ["judel-darbenai", "Possible son · provisional"],
         ],
       ],
+      ["jakub-provisional", [["mark-darbenai", "Possible son · provisional"]]],
       [
         "movsha-darbenai",
         [
@@ -694,6 +715,8 @@ try {
       "markus-1859",
       "marek-1798",
       "majewski-1794",
+      "jakub-plunge",
+      "plunge-widow",
       "yakub-name",
       "grandfather-names",
       "third-name-test",
@@ -848,12 +871,21 @@ try {
     assert.equal(await branch.count(), 0);
     await button("Generations");
     await button("9 generations");
+    assert.equal(await jakub.count(), 0);
+    await button("Generations");
+    await page
+      .getByText(/9 supported generations/)
+      .first()
+      .waitFor();
+    await button("10 generations");
+    await jakub.waitFor();
     await branch.waitFor();
     await button("Generations");
     await button("Hide proposed links");
     assert.equal(await branch.count(), 0);
     assert.equal(await count(".sh-zoom"), 0);
     await loc(".legend").waitFor();
+    assert.equal(await count('.sector[data-id="jakub-provisional"]'), 0);
     assert.equal(await count(".sector.uncertain"), 0);
     assert.equal(await count(".sector"), 52);
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "142"]) {
@@ -896,6 +928,8 @@ try {
     await elder.waitFor();
     assert.deepEqual(await elder.locator("text").allTextContents(), ["Movsha Yakub", "Family-confirmed"]);
     await solid(loc('.branch-link:not(.proposed)[data-parent="mark-darbenai"]'));
+    await loc('.branch-link.proposed[data-parent="jakub-provisional"]').waitFor({ state: "attached" });
+    assert.deepEqual(await jakub.locator("text").allTextContents(), ["Jakub", "Provisional"]);
     await verifyAdelson("pedigree");
     await verifyBranch("pedigree", "sh-uncle");
     assert.equal(await count(".sector"), ids.length + 5);
