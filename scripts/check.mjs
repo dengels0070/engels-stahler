@@ -79,6 +79,14 @@ try {
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
+    for (const id of ["marek-elder", "jankiel-dawidowicz"]) {
+      assert.match(await branchRow(id).innerText(), /kinship unknown/);
+      assert.equal(data.people["mark-darbenai"].kin[id], undefined);
+    }
+    assert.deepEqual(data.people["marek-elder"].kin, {});
+    assert.equal(data.people["markus-darbenai"].death, "1860");
+    assert.equal(data.people["gitel-abram"].death, "1814");
+    assert.match(data.people["wife-berel58"].name, /possibly Sona/);
     assert.equal(data.people["jakub-markus"].kin["judel-darbenai"], undefined);
     assert.equal(data.people["mark-darbenai"].kin["izak-kretinga"], undefined);
     assert.equal(data.people["markus-kretinga"].kin["movsha-darbenai"], undefined);
@@ -111,7 +119,7 @@ try {
     await button("Close", ".viewer");
     await button("Close", "#panel");
     await branchRow("markus-darbenai").locator(".branch-name").click();
-    assert.equal(await loc("#panel h1").innerText(), "Markus (probably Yakob)");
+    assert.equal(await loc("#panel h1").innerText(), "Markus Zelikovich Yakub");
     await button("Close", "#panel");
     await branchRow("markus-darbenai").waitFor();
     if (!process.argv[2]) await page.screenshot({ path: "/tmp/branches-" + width + ".png" });
@@ -478,10 +486,32 @@ try {
           ["izak-kretinga", "Father · family-confirmed"],
           ["chaja-kretinga", "Sister · family-confirmed"],
           ["zlatka-abram", "Wife · family-confirmed"],
+          ["gitel-abram", "Wife · family-confirmed"],
           ["faibish-abram", "Son · family-confirmed"],
         ],
       ],
-      ["faibish-abram", [["abram-izak", "Father · family-confirmed"]]],
+      [
+        "faibish-abram",
+        [
+          ["abram-izak", "Father · family-confirmed"],
+          ["geina-faibish", "Wife · family-confirmed"],
+        ],
+      ],
+      ["geina-faibish", [["faibish-abram", "Husband · family-confirmed"]]],
+      ["gitel-abram", [["abram-izak", "Husband · family-confirmed"]]],
+      ["girsh-faivish", [["bliuma-girsh58", "Wife · family-confirmed"]]],
+      ["bliuma-girsh58", [["girsh-faivish", "Husband · family-confirmed"]]],
+      ["berel-faivish", [["wife-berel58", "Wife · family-confirmed"]]],
+      ["wife-berel58", [["berel-faivish", "Husband · family-confirmed"]]],
+      [
+        "jankiel-dawidowicz",
+        [
+          ["freida-jankiel", "Wife · family-confirmed"],
+          ["izral-jankiel", "Son"],
+        ],
+      ],
+      ["izral-jankiel", [["jankiel-dawidowicz", "Father"]]],
+      ["freida-jankiel", [["jankiel-dawidowicz", "Husband · family-confirmed"]]],
       ["michal-izak", [["izak-kretinga", "Son · family-confirmed"]]],
       ["freida-izak", [["izak-kretinga", "Husband · family-confirmed"]]],
       ["zlatka-abram", [["abram-izak", "Husband · family-confirmed"]]],
@@ -584,6 +614,11 @@ try {
       "marko-poll",
       "izak-1784",
       "abram-1816",
+      "kretinga-wives",
+      "markus-1859",
+      "marek-1798",
+      "jankiel-freida",
+      "izral-1784",
       "fannie-straight",
       "harris-households",
       "pauline-cohen",
