@@ -79,12 +79,19 @@ try {
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
-    for (const id of ["marek-elder", "jankiel-dawidowicz"]) {
+    for (const id of ["marek-elder", "jankiel-dawidowicz", "hirsz-dawidowicz"]) {
       assert.match(await branchRow(id).innerText(), /kinship unknown/);
       assert.equal(data.people["mark-darbenai"].kin[id], undefined);
     }
     assert.deepEqual(data.people["marek-elder"].kin, {});
     assert.equal(data.people["markus-darbenai"].death, "1860");
+    assert.match(data.people["markus-darbenai"].bio, /Mordechai/);
+    for (const id of ["boy-girsh58", "older-berel"]) {
+      assert.match(await branchRow(id).innerText(), /name tentative/);
+    }
+    assert.equal(data.people["vigder-berel"].birth, "c. 1842");
+    assert.equal(data.people["vigder-berel"].uncertain, true);
+    assert.deepEqual(Object.keys(data.people["vigder-berel"].kin), ["berel-faivish"]);
     assert.equal(data.people["gitel-abram"].death, "1814");
     assert.match(data.people["wife-berel58"].name, /possibly Sona/);
     assert.equal(data.people["jakub-markus"].kin["judel-darbenai"], undefined);
@@ -419,6 +426,7 @@ try {
       [
         "faivish-mark",
         [
+          ["wife-faivish", "Wife · family-confirmed"],
           ["mark-darbenai", "Father · family-confirmed"],
           ["movsha-darbenai", "Brother · family-confirmed"],
           ["zelik-darbenai", "Brother · family-confirmed"],
@@ -499,9 +507,36 @@ try {
       ],
       ["geina-faibish", [["faibish-abram", "Husband · family-confirmed"]]],
       ["gitel-abram", [["abram-izak", "Husband · family-confirmed"]]],
-      ["girsh-faivish", [["bliuma-girsh58", "Wife · family-confirmed"]]],
+      ["wife-faivish", [["faivish-mark", "Husband · family-confirmed"]]],
+      [
+        "girsh-faivish",
+        [
+          ["bliuma-girsh58", "Wife · family-confirmed"],
+          ["boy-girsh58", "Son · name tentative"],
+        ],
+      ],
       ["bliuma-girsh58", [["girsh-faivish", "Husband · family-confirmed"]]],
-      ["berel-faivish", [["wife-berel58", "Wife · family-confirmed"]]],
+      [
+        "berel-faivish",
+        [
+          ["wife-berel58", "Wife · family-confirmed"],
+          ["older-berel", "Daughter · name tentative"],
+          ["vigder-berel", "Probable son · family-accepted"],
+        ],
+      ],
+      ["vigder-berel", [["berel-faivish", "Probable father · family-accepted"]]],
+      ["chaim-sholom", [["sholom-levi", "Son · family-confirmed"]]],
+      [
+        "hirsz-dawidowicz",
+        [
+          ["feige-hirsz", "Wife · family-confirmed"],
+          ["natan-hirsz4", "Son"],
+          ["dawid-hirsz4", "Son"],
+          ["gitle-hirsz4", "Daughter"],
+          ["fruma-hirsz4", "Daughter"],
+        ],
+      ],
+      ["feige-hirsz", [["hirsz-dawidowicz", "Husband · family-confirmed"]]],
       ["wife-berel58", [["berel-faivish", "Husband · family-confirmed"]]],
       [
         "jankiel-dawidowicz",
@@ -537,6 +572,7 @@ try {
         "sholom-levi",
         [
           ["zelik-darbenai", "Father-in-law · family-confirmed"],
+          ["chaim-sholom", "Father · family-confirmed"],
           ["rokha-darbenai", "Wife"],
           ["ginda-sholom", "Daughter · family-confirmed"],
         ],
@@ -619,6 +655,9 @@ try {
       "marek-1798",
       "jankiel-freida",
       "izral-1784",
+      "sholom-elder",
+      "hirsz-feige",
+      "vigder-fisherman",
       "fannie-straight",
       "harris-households",
       "pauline-cohen",
