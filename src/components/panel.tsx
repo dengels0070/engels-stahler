@@ -275,6 +275,7 @@ function Profile({
                 ["kretinga-elder", "Could Berel be generation ten?"],
                 ["telsiai-summons", "Why the elders came to Telšiai"],
                 ["marek-1798", "Read the 1798 court entry"],
+                ["majewski-1794", "The day before the 1794 sale"],
                 ["palanga-marek", "Compare the two Mareks"],
                 ["dorbiany-elders", "Who spoke for Darbėnai?"],
                 ["dorbiany-roll", "Find the town on leaf 190"],
