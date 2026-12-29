@@ -265,6 +265,16 @@ function Profile({
           )}
           {id === "mark-darbenai" && (
             <section className="jacobs-sources">
+              <h3>Who was Mark’s father?</h3>
+              <p>
+                The Kretinga elder Marek was a son of Berel. We still need to connect him to one of Mark’s three sons in Darbėnai. The name Yakub
+                offers another clue, but we don’t know which ancestor first used it.
+              </p>
+              {sourceLinks([
+                ["yakub-name", "Does Yakub tell us who Mark’s father was?"],
+                ["third-name-test", "Could we predict the last name?"],
+                ["mark-jakubowicz", "Two men whose names fit in 1765"],
+              ])}
               <h3>Was the elder of Kretinga our Mark?</h3>
               <p>
                 Zelik’s son Markus was born around 1789. Eight years later, Marek Berelowicz represented Kretinga as an elder. Could the boy have
@@ -272,6 +282,8 @@ function Profile({
               </p>
               {sourceLinks([
                 ["markus-timing", "Was Markus named for his grandfather?"],
+                ["grandfather-names", "Compare 223 households in 1784"],
+                ["two-natans", "Two Natans in one Darbėnai family"],
                 ["mark-and-marek", "Compare the three brothers with the elder"],
                 ["marek-funds", "Read the witness’s testimony"],
                 ["kretinga-plots", "The 1797 sale in Kretinga"],

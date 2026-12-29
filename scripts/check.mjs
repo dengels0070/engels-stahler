@@ -187,6 +187,11 @@ try {
     assert.equal(await loc(".viewer h2").innerText(), "Were there two Movshas?");
     await button("Close", ".viewer");
     for (const [caption, id] of [
+      ["Does Yakub tell us who Mark’s father was?", "yakub-name"],
+      ["Compare 223 households in 1784", "grandfather-names"],
+      ["Could we predict the last name?", "third-name-test"],
+      ["Two men whose names fit in 1765", "mark-jakubowicz"],
+      ["Two Natans in one Darbėnai family", "two-natans"],
       ["Was Markus named for his grandfather?", "markus-timing"],
       ["Compare the three brothers with the elder", "mark-and-marek"],
       ["Read the witness’s testimony", "marek-funds"],
@@ -689,6 +694,11 @@ try {
       "markus-1859",
       "marek-1798",
       "majewski-1794",
+      "yakub-name",
+      "grandfather-names",
+      "third-name-test",
+      "mark-jakubowicz",
+      "two-natans",
       "markus-timing",
       "mark-and-marek",
       "marek-funds",
