@@ -77,6 +77,9 @@ try {
     assert.equal(all.length, Object.keys(data.people).length);
     assert.deepEqual(Object.fromEntries(all), Object.fromEntries(Object.entries(data.people).map(([id, p]) => [id, p.name])));
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
+    assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
+    assert.deepEqual(Object.keys(data.people["jakub-markus"].kin), ["brajna-darbenai"]);
+    assert.equal(data.people["rokha-darbenai"].kin["ginda-sholom"], undefined);
     await button("Collapse all", "#branches");
     assert.equal(await count("#branches [data-person]"), 3);
     await button("Expand Emil Engels", "#branches");
@@ -328,6 +331,7 @@ try {
         [
           ["movsha-darbenai", "Son · family-confirmed"],
           ["zelik-darbenai", "Son · family-confirmed"],
+          ["faivish-mark", "Son · family-confirmed"],
           ["judel-darbenai", "Possible son · provisional"],
         ],
       ],
@@ -335,6 +339,7 @@ try {
         "movsha-darbenai",
         [
           ["zelik-darbenai", "Brother · family-confirmed"],
+          ["faivish-mark", "Brother · family-confirmed"],
           ["bliuma-darbenai", "Wife in 1816"],
           ["girsh-darbenai", "Son"],
         ],
@@ -384,6 +389,7 @@ try {
         [
           ["mark-darbenai", "Father · family-confirmed"],
           ["movsha-darbenai", "Brother · family-confirmed"],
+          ["faivish-mark", "Brother · family-confirmed"],
           ["sholom-levi", "Son-in-law · family-confirmed"],
           ["rokha-darbenai", "Daughter · family-confirmed"],
           ["markus-darbenai", "Son"],
@@ -398,6 +404,17 @@ try {
           ["rywka-darbenai", "Daughter-in-law"],
         ],
       ],
+      [
+        "faivish-mark",
+        [
+          ["mark-darbenai", "Father · family-confirmed"],
+          ["movsha-darbenai", "Brother · family-confirmed"],
+          ["zelik-darbenai", "Brother · family-confirmed"],
+        ],
+      ],
+      ["ginda-sholom", [["sholom-levi", "Father · family-confirmed"]]],
+      ["jakub-markus", [["brajna-darbenai", "Wife · family-confirmed"]]],
+      ["brajna-darbenai", [["jakub-markus", "Husband · family-confirmed"]]],
       ["wigdor-darbenai", [["rywka-darbenai", "Wife · family-confirmed"]]],
       ["rywka-darbenai", [["wigdor-darbenai", "Husband · family-confirmed"]]],
       [
@@ -405,6 +422,7 @@ try {
         [
           ["zelik-darbenai", "Father-in-law · family-confirmed"],
           ["rokha-darbenai", "Wife"],
+          ["ginda-sholom", "Daughter · family-confirmed"],
         ],
       ],
       [
