@@ -1,4 +1,4 @@
-:HL["/engels-stahler/_next/static/chunks/31w57j_5ourx1.css","style"]
-:HL["/engels-stahler/style.css?v=8b33e703b03f","style"]
+:HL["/engels-stahler/_next/static/chunks/039aa7y_kvf0j.css","style"]
+:HL["/engels-stahler/style.css?v=a5cff71ae303","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"87ULdvkn9BLa3otrOqfWX","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"iVUtmlO5ngpLxya3ljDNB","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
