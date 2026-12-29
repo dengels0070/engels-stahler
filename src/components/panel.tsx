@@ -419,7 +419,9 @@ function Profile({
               {sourceLinks([
                 ["plunge-1721", "Read the 1721 inventory entry"],
                 ["jakub-plunge", "Compare Marek’s household in 1765"],
+                ["jankiel-izakowicz", "Could the homeowner be Jankiel?"],
               ])}
+              <p>Jankiel Izakowicz was living with his wife in 1765, when Seynia was already widowed. His name also means Jakub, son of Isaac.</p>
               <button onClick={() => select("person:jakub-provisional")}>
                 Jakub · possible son · provisional <ChevronRight className="icon" />
               </button>

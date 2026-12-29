@@ -182,6 +182,12 @@ try {
     await button("Read the 1721 inventory entry", "#panel");
     assert.match(await loc(".viewer").innerText(), /Jokūbas Isakavičius/);
     await button("Close", ".viewer");
+    await button("Could the homeowner be Jankiel?", "#panel");
+    assert.match(await loc(".viewer").innerText(), /Jankiel Izakowicz z Żoną/);
+    await loc('.viewer img[src*="record-jankiel-izakowicz"]')
+      .first()
+      .evaluate((img) => img.decode());
+    await button("Close", ".viewer");
     await button("Jakub · possible son · provisional", "#panel");
     assert.deepEqual(data.people["icel-leybowicz"].kin, {});
     await button("Marek, son of Jakub and Seynia", "#panel");
@@ -777,6 +783,7 @@ try {
       "jakub-plunge",
       "plunge-widow",
       "plunge-1721",
+      "jankiel-izakowicz",
       "plunge-64",
       "pesse-pesia",
       "yakub-name",
