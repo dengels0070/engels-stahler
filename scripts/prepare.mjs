@@ -9,7 +9,7 @@ assert(!/\b\d{3}[- ]\d{2}[- ]\d{4}\b|\b\d{3}[- ]\d{3}[- ]\d{4}\b/.test(archive),
 assert.equal(people["1"].name, "Danny Engels");
 assert(/^\d{4}$/.test(people["1"].birth), "Only a birth year belongs in the home profile");
 
-const assets = ["app.js", "map.js", "style.css", "OFL.txt", "Engels-Stahler-Family.pdf", "fan.svg", "normal.ttf", "italic.ttf"];
+const assets = ["app.js", "map.js", "style.css", "OFL.txt", "Engels-Stahler-Family.pdf", "fan.svg", "family-tree.png", "normal.ttf", "italic.ttf"];
 const media = new Set(archive.match(/media\/[\w-]+\.(?:jpg|png)/g));
 assert.deepEqual(
   readdirSync("public")

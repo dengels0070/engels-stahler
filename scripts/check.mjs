@@ -6,6 +6,15 @@ import { chromium } from "playwright-core";
 
 const base = process.argv[2] || "https://family.test/engels-stahler/";
 const data = JSON.parse(await readFile("archive.json", "utf8"));
+// Social crawlers only see the initial HTML. Keep the preview ahead of the large archive.
+const site = "https://dengels0070.github.io/engels-stahler/";
+const { build } = JSON.parse(await readFile("out/version.json", "utf8"));
+const head = (await readFile("out/index.html", "utf8")).split('<script id="archive"', 1)[0];
+assert(head.includes(`rel="canonical" href="${site}"`));
+assert(head.includes('name="twitter:card" content="summary_large_image"'));
+for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+  assert(head.includes(`${tag} content="${site}family-tree.png?v=${build}"`));
+}
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const problems = [];
 try {
@@ -44,6 +53,17 @@ try {
         .click();
     const count = async (selector) => loc(selector).count();
     const goto = async (hash = "") => page.goto(base + "?check=" + Date.now() + hash, { waitUntil: "domcontentloaded" });
+    if (width === 1366) {
+      const preview = await page.goto(base + "family-tree.png?v=" + build);
+      assert.equal(preview?.headers()["content-type"], "image/png");
+      assert.deepEqual(
+        await loc("img").evaluate(async (img) => {
+          await img.decode();
+          return [img.naturalWidth, img.naturalHeight];
+        }),
+        [1200, 630],
+      );
+    }
     await goto();
     await loc(".sector").first().waitFor();
     await page.evaluate(() => document.fonts.ready);
