@@ -8,14 +8,16 @@ export interface Route {
 }
 export const home: Route = { view: "Tree", branch: branches[0], media: "All artifacts", index: false, everything: false };
 const mergedPeople = new Map([
+  ["marek-plunge", "mark-darbenai"],
+  ["jakub-provisional", "jakub-plunge-father"],
   ["nokhum-darbenai", "jacobsohn-father"],
   ["khana-darbenai", "keersusky-mother"],
 ]);
 export function parseLink(url: URL, db: Family) {
   const [kind, key] = url.hash.slice(1).split(":"),
     params = url.searchParams;
-  // Bookmarks shared before the two Darbėnai profiles were joined to Moses’s parents.
-  const id = kind === "person" || kind === "fan" ? (mergedPeople.get(key) ?? key) : key;
+  // Preserve bookmarks shared before profiles were merged.
+  const id = kind === "person" || kind === "fan" || kind === "branches" ? (mergedPeople.get(key) ?? key) : key;
   const view = kind === "record" ? "Artifacts" : kind === "place" ? "Places" : kind === "view" ? views.find((v) => v === id) || "Tree" : "Tree";
   const route: Route = { ...home, view };
   if (view === "Artifacts" || view === "Timeline") {

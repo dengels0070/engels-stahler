@@ -265,16 +265,23 @@ function Profile({
           )}
           {id === "mark-darbenai" && (
             <section className="jacobs-sources">
-              <h3>Who was Mark’s father?</h3>
+              <h3>Mark’s parents in Plungė</h3>
               <p>
-                Jakub is a possibility for generation ten. The name Yakub appears in the brothers’ records, but we don’t know when the family began
-                using it. Berel remains another possibility if Mark was the elder of Kretinga.
+                The family identifies Mark with Marek Jakubowicz. The four children in 1765 could include the three brothers. Neither the 1765 nor the
+                1784 list gives their names.
               </p>
-              <button onClick={() => select("person:jakub-provisional")}>
-                Jakub · possible father · provisional <ChevronRight className="icon" />
+              <button onClick={() => select("person:jakub-plunge-father")}>
+                Jakub · father · family-confirmed <ChevronRight className="icon" />
+              </button>
+              <button onClick={() => select("person:seynia-plunge")}>
+                Seynia · mother · family-confirmed <ChevronRight className="icon" />
+              </button>
+              <button onClick={() => select("person:icel-leybowicz")}>
+                Icel Leybowicz · lodger <ChevronRight className="icon" />
               </button>
               {sourceLinks([
                 ["jakub-plunge", "Four children in Plungė"],
+                ["plunge-64", "Marek and Icel in 1784"],
                 ["yakub-name", "Does Yakub tell us who Mark’s father was?"],
                 ["third-name-test", "Could we predict the last name?"],
                 ["mark-jakubowicz", "Two men whose names fit in 1765"],
@@ -421,51 +428,57 @@ function Profile({
                 ["jakub-plunge", "Compare Marek’s household in 1765"],
                 ["jankiel-izakowicz", "Could the homeowner be Jankiel?"],
               ])}
+              <h3>Three families to compare</h3>
+              <button onClick={() => select("person:jokubas-1721")}>
+                Jokūbas on Church Street <ChevronRight className="icon" />
+              </button>
+              <button onClick={() => select("person:jankiel-1765")}>
+                Jankiel in Plungė <ChevronRight className="icon" />
+              </button>
+              <button onClick={() => select("person:nota-jakubowicz")}>
+                Nota and his father Jakub Izak <ChevronRight className="icon" />
+              </button>
               <p>Jankiel Izakowicz was living with his wife in 1765, when Seynia was already widowed. His name also means Jakub, son of Isaac.</p>
-              <button onClick={() => select("person:jakub-provisional")}>
+              <button onClick={() => select("person:jakub-plunge-father")}>
                 Jakub · possible son · provisional <ChevronRight className="icon" />
               </button>
             </section>
           )}
-          {id === "jakub-provisional" && (
+          {id === "jakub-plunge-father" && (
             <section className="jacobs-sources">
               <h3>Who was Jakub’s father?</h3>
               <p>A 1721 inventory lists a homeowner whose name likely means Jakub, son of Isaac. We don’t know whether he was Marek’s father.</p>
               <button onClick={() => select("person:isaac-provisional")}>
                 Isaac · possible father · provisional <ChevronRight className="icon" />
               </button>
-              <h3>Two households to compare</h3>
-              <p>The family accepts the relationships within these households. We still don’t know whether either man was our Mark.</p>
-              <button onClick={() => select("person:marek-plunge")}>
-                Marek, son of Jakub and Seynia <ChevronRight className="icon" />
+              <h3>Mark’s household</h3>
+              <button onClick={() => select("person:mark-darbenai")}>
+                Mark · son · family-confirmed <ChevronRight className="icon" />
               </button>
+              <button onClick={() => select("person:seynia-plunge")}>
+                Seynia · wife · family-confirmed <ChevronRight className="icon" />
+              </button>
+              <h3>Compare the records</h3>
               <button onClick={() => select("person:pesia-wulf")}>
                 Pesia and Markus in Darbėnai <ChevronRight className="icon" />
               </button>
-              <h3>Why the link is provisional</h3>
               {sourceLinks([
                 ["jakub-plunge", "Read the 1765 entry in Plungė"],
                 ["mark-jakubowicz", "Compare the two candidates"],
                 ["plunge-widow", "Which Mark left a widow in Plungė?"],
                 ["yakub-name", "How the Yakub name passed down"],
               ])}
-              <button onClick={() => select("person:mark-darbenai")}>
-                Mark · possible son · provisional <ChevronRight className="icon" />
-              </button>
             </section>
           )}
-          {["marek-plunge", "jakub-plunge-father", "seynia-plunge", "icel-leybowicz"].includes(id) && (
+          {["jakub-izak", "nota-jakubowicz", "pesse-nota", "wulp-nota"].includes(id) && (
+            <section className="jacobs-sources">{sourceLinks([["nota-household", "See Nota’s family in Darbėnai"]])}</section>
+          )}
+          {["seynia-plunge", "icel-leybowicz"].includes(id) && (
             <section className="jacobs-sources">
               <h3>The Plungė household</h3>
-              {id === "marek-plunge" ? (
-                <button onClick={() => select("person:icel-leybowicz")}>
-                  Icel Leybowicz · lodger <ChevronRight className="icon" />
-                </button>
-              ) : (
-                <button onClick={() => select("person:marek-plunge")}>
-                  Marek Jakubowicz · head of household <ChevronRight className="icon" />
-                </button>
-              )}
+              <button onClick={() => select("person:mark-darbenai")}>
+                Marek Jakubowicz · head of household <ChevronRight className="icon" />
+              </button>
               {sourceLinks([
                 ["jakub-plunge", "Read the 1765 entry in Plungė"],
                 ["plunge-64", "Marek and Icel in 1784"],

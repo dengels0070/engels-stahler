@@ -91,10 +91,19 @@ try {
     assert.deepEqual(Object.fromEntries(all), Object.fromEntries(Object.entries(data.people).map(([id, p]) => [id, p.name])));
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
     assert.match(await branchRow("isaac-provisional").innerText(), /Possible father · provisional/);
-    assert.match(await branchRow("jakub-provisional").innerText(), /Possible father · provisional/);
+    assert.match(await branchRow("jakub-plunge-father").innerText(), /Father · family-confirmed/);
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
-    for (const id of ["marek-elder", "jankiel-dawidowicz", "hirsz-dawidowicz", "marek-plunge", "icel-leybowicz", "pesia-wulf"]) {
+    for (const id of [
+      "marek-elder",
+      "jankiel-dawidowicz",
+      "hirsz-dawidowicz",
+      "jokubas-1721",
+      "jankiel-1765",
+      "jakub-izak",
+      "icel-leybowicz",
+      "pesia-wulf",
+    ]) {
       assert.match(await branchRow(id).innerText(), /kinship unknown/);
       assert.equal(data.people["mark-darbenai"].kin[id], undefined);
     }
@@ -178,13 +187,26 @@ try {
       console.log(width, "Mark solid link", dash);
     };
     await solid(mark.locator("path"));
-    const jakub = loc('.sector.uncertain[data-id="jakub-provisional"]');
-    assert.deepEqual(await jakub.locator("text").allTextContents(), ["Jakub · Provisional"]);
-    assert.notEqual(await jakub.locator("path").evaluate((el) => getComputedStyle(el).strokeDasharray), "none");
+    const jakub = loc('.sector:not(.uncertain)[data-id="jakub-plunge-father"]');
+    const seynia = loc('.sector:not(.uncertain)[data-id="seynia-plunge"]');
+    for (const [node, name] of [
+      [jakub, "Jakub"],
+      [seynia, "Seynia"],
+    ]) {
+      assert.deepEqual(await node.locator("text").allTextContents(), [name + " · Family-confirmed"]);
+      await solid(node.locator("path"));
+    }
+    await goto("#person:marek-plunge");
+    await loc("#panel h1")
+      .filter({ hasText: /^Mark$/ })
+      .waitFor();
+    await button("Seynia · mother · family-confirmed", "#panel");
+    assert.match(await loc("#panel .profile small").innerText(), /Mother of Mark · family-confirmed · generation 10/);
     await goto("#person:jakub-provisional");
-    assert.match(await loc("#panel .profile small").innerText(), /Possible father of Mark · provisional · generation 10/);
-    assert.deepEqual(data.people["jakub-provisional"].kin, {
-      "mark-darbenai": "Possible son · provisional",
+    assert.match(await loc("#panel .profile small").innerText(), /Father of Mark · family-confirmed · generation 10/);
+    assert.deepEqual(data.people["jakub-plunge-father"].kin, {
+      "mark-darbenai": "Son · family-confirmed",
+      "seynia-plunge": "Wife · family-confirmed",
       "isaac-provisional": "Possible father · provisional",
     });
     const isaac = loc('.sector.uncertain[data-id="isaac-provisional"]');
@@ -201,21 +223,28 @@ try {
       .first()
       .evaluate((img) => img.decode());
     await button("Close", ".viewer");
+    await button("Nota and his father Jakub Izak", "#panel");
+    await button("See Nota’s family in Darbėnai", "#panel");
+    await loc('.viewer img[src*="record-nota-household"]')
+      .first()
+      .evaluate((img) => img.decode());
+    assert.match(await loc(".viewer").innerText(), /Nosin son of Jakub/);
+    await goto("#person:isaac-provisional");
     await button("Jakub · possible son · provisional", "#panel");
     assert.deepEqual(data.people["icel-leybowicz"].kin, {});
-    await button("Marek, son of Jakub and Seynia", "#panel");
+    await button("Mark · son · family-confirmed", "#panel");
     await button("Icel Leybowicz · lodger", "#panel");
     await button("Marek and Icel in 1784", "#panel");
     assert.match(await loc(".viewer").innerText(), /two unnamed sons/);
     await button("Close", ".viewer");
-    await goto("#person:jakub-provisional");
+    await goto("#person:jakub-plunge-father");
     await button("Pesia and Markus in Darbėnai", "#panel");
     await button("See Pesse in the Darbėnai census", "#panel");
     await loc('.viewer img[src*="record-pesse-pesia"]')
       .first()
       .evaluate((img) => img.decode());
     await button("Close", ".viewer");
-    await goto("#person:jakub-provisional");
+    await goto("#person:jakub-plunge-father");
     await button("Read the 1765 entry in Plungė", "#panel");
     await loc('.viewer img[src*="record-jakub-plunge"]')
       .first()
@@ -224,8 +253,8 @@ try {
     await button("Which Mark left a widow in Plungė?", "#panel");
     assert.match(await loc(".viewer").innerText(), /son of Moses/);
     await button("Close", ".viewer");
-    await button("Mark · possible son · provisional", "#panel");
-    await button("Jakub · possible father · provisional", "#panel");
+    await button("Mark · son · family-confirmed", "#panel");
+    await button("Jakub · father · family-confirmed", "#panel");
     assert.equal(await loc("#panel h1").innerText(), "Jakub");
     await goto("#record:kretinga-elder");
     assert.equal(await loc(".viewer h2").innerText(), "Two towns, two elders");
@@ -377,8 +406,9 @@ try {
     await button("Zoom to Moses Jacobs · parents");
     console.log(width, "clean chart, age sources, household and branch passed");
     for (const [child, parent, label] of [
-      ["jakub-provisional", "isaac-provisional", "Possible father · provisional"],
-      ["mark-darbenai", "jakub-provisional", "Possible father · provisional"],
+      ["jakub-plunge-father", "isaac-provisional", "Possible father · provisional"],
+      ["mark-darbenai", "jakub-plunge-father", "Father · family-confirmed"],
+      ["mark-darbenai", "seynia-plunge", "Mother · family-confirmed"],
       ["movsha-darbenai", "mark-darbenai", "Father · family-confirmed"],
       ["16", "32", "Father · family-confirmed"],
       ["32", "jacobsohn-father", "Father · family-confirmed"],
@@ -428,7 +458,8 @@ try {
       [
         "mark-darbenai",
         [
-          ["jakub-provisional", "Possible father · provisional"],
+          ["jakub-plunge-father", "Father · family-confirmed"],
+          ["seynia-plunge", "Mother · family-confirmed"],
           ["movsha-darbenai", "Son · family-confirmed"],
           ["zelik-darbenai", "Son · family-confirmed"],
           ["faivish-mark", "Son · family-confirmed"],
@@ -436,36 +467,38 @@ try {
         ],
       ],
       [
-        "marek-plunge",
-        [
-          ["jakub-plunge-father", "Father · family-confirmed"],
-          ["seynia-plunge", "Mother · family-confirmed"],
-        ],
-      ],
-      [
         "jakub-plunge-father",
         [
-          ["marek-plunge", "Son · family-confirmed"],
+          ["mark-darbenai", "Son · family-confirmed"],
           ["seynia-plunge", "Wife · family-confirmed"],
+          ["isaac-provisional", "Possible father · provisional"],
         ],
       ],
       [
         "seynia-plunge",
         [
-          ["marek-plunge", "Son · family-confirmed"],
+          ["mark-darbenai", "Son · family-confirmed"],
           ["jakub-plunge-father", "Husband · family-confirmed"],
         ],
       ],
       ["pesia-wulf", [["markus-pesia", "Husband · family-confirmed"]]],
       ["markus-pesia", [["pesia-wulf", "Wife · family-confirmed"]]],
-      ["isaac-provisional", [["jakub-provisional", "Possible son · provisional"]]],
+      ["isaac-provisional", [["jakub-plunge-father", "Possible son · provisional"]]],
+      ["jokubas-1721", [["isaac-1721", "Father · family-confirmed"]]],
+      ["isaac-1721", [["jokubas-1721", "Son · family-confirmed"]]],
+      ["jankiel-1765", [["isaac-1765", "Father · family-confirmed"]]],
+      ["isaac-1765", [["jankiel-1765", "Son · family-confirmed"]]],
+      ["jakub-izak", [["nota-jakubowicz", "Son · family-confirmed"]]],
       [
-        "jakub-provisional",
+        "nota-jakubowicz",
         [
-          ["mark-darbenai", "Possible son · provisional"],
-          ["isaac-provisional", "Possible father · provisional"],
+          ["jakub-izak", "Father · family-confirmed"],
+          ["pesse-nota", "Wife · family-confirmed"],
+          ["wulp-nota", "Son · family-confirmed"],
         ],
       ],
+      ["pesse-nota", [["nota-jakubowicz", "Husband · family-confirmed"]]],
+      ["wulp-nota", [["nota-jakubowicz", "Father · family-confirmed"]]],
       [
         "movsha-darbenai",
         [
@@ -798,6 +831,7 @@ try {
       "plunge-1721",
       "jankiel-izakowicz",
       "plunge-64",
+      "nota-household",
       "pesse-pesia",
       "yakub-name",
       "grandfather-names",
@@ -953,14 +987,15 @@ try {
     assert.equal(await branch.count(), 0);
     await button("Generations");
     await button("9 generations");
-    assert.equal(await jakub.count(), 0);
+    assert.equal((await jakub.count()) + (await seynia.count()), 0);
     await button("Generations");
     await page
-      .getByText(/9 supported generations/)
+      .getByText(/10 supported generations/)
       .first()
       .waitFor();
     await button("10 generations");
     await jakub.waitFor();
+    await seynia.waitFor();
     assert.equal(await isaac.count(), 0);
     await button("Generations");
     await button("11 generations");
@@ -972,9 +1007,9 @@ try {
     assert.equal(await count(".sh-zoom"), 0);
     await loc(".legend").waitFor();
     assert.equal(await isaac.count(), 0);
-    assert.equal(await count('.sector[data-id="jakub-provisional"]'), 0);
+    assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 52);
+    assert.equal(await count(".sector"), 54);
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "142"]) {
       const label = await loc('.sector[data-id="' + key + '"]').textContent();
       assert(label.includes(data.people[key].short.split(" ")[0]));
@@ -1015,8 +1050,13 @@ try {
     await elder.waitFor();
     assert.deepEqual(await elder.locator("text").allTextContents(), ["Movsha Yakub", "Family-confirmed"]);
     await solid(loc('.branch-link:not(.proposed)[data-parent="mark-darbenai"]'));
-    await loc('.branch-link.proposed[data-parent="jakub-provisional"]').waitFor({ state: "attached" });
-    assert.deepEqual(await jakub.locator("text").allTextContents(), ["Jakub", "Provisional"]);
+    for (const [node, id] of [
+      [jakub, "jakub-plunge-father"],
+      [seynia, "seynia-plunge"],
+    ]) {
+      await solid(loc('.branch-link:not(.proposed)[data-parent="' + id + '"]'));
+      assert.deepEqual(await node.locator("text").allTextContents(), [data.people[id].name, "Family-confirmed"]);
+    }
     await loc('.branch-link.proposed[data-parent="isaac-provisional"]').waitFor({ state: "attached" });
     assert.deepEqual(await isaac.locator("text").allTextContents(), ["Isaac", "Provisional"]);
     await verifyAdelson("pedigree");
