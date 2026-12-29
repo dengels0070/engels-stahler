@@ -179,7 +179,7 @@ summary::-webkit-details-marker{display:none}
 @media(min-width:841px){.viewer article{margin:62px 14px 14px 0;border-radius:18px;padding:26px 24px 34px}
  .gallery{grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--z,1)),1fr))}.artifact .art{height:calc(170px*var(--z,1))}}
 @media(min-width:841px) and (hover:hover){.gallery{gap:34px 34px}.gallery .artifact{text-align:center;gap:10px;font:500 13px/1.3 -apple-system,BlinkMacSystemFont,Arial,sans-serif}.gallery .artifact>span:last-child{opacity:0;transition:opacity .16s;min-height:46px}.gallery .artifact:is(:hover,:focus-visible)>span:last-child{opacity:1}.gallery .artifact small{margin:3px 0;font-weight:400}}
-@media(max-width:840px){.vcap{display:none}.viewer .light>.canvas{inset:58px 10px 56px}.gzoom{display:none}.essay .figs figure{max-width:100%}.cast small{font-size:12px}#stage[data-view] .chapter h3{font-size:25px;margin-top:44px}}
+@media(max-width:840px){.vcap{display:none}.viewer .light>.canvas{inset:58px 10px 64px}.viewer .side{top:auto;bottom:14px}.viewer .right{left:66px;right:auto}.gzoom{display:none}.essay .figs figure{max-width:100%}.cast small{font-size:12px}#stage[data-view] .chapter h3{font-size:25px;margin-top:44px}}
 
 /* A separate household comparison, outside the numbered pedigree. */
 .comparison,.compare-link{margin:16px 0;border:1px dashed #9b8a64;border-radius:12px;background:#faf7ef;padding:14px;color:#4c473b}
