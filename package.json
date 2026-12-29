@@ -1,0 +1,41 @@
+{
+  "name": "engels-stahler",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/prepare.mjs && next dev --turbopack --hostname 127.0.0.1",
+    "build": "node scripts/prepare.mjs && next build && node scripts/embed-archive.mjs",
+    "lint": "oxlint --report-unused-disable-directives && pnpm run lint:type-aware",
+    "lint:fix": "oxlint --fix --report-unused-disable-directives && pnpm run lint:type-aware",
+    "lint:type-aware": "oxlint --type-aware -c .oxlintrc.type-aware.json",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "type-check": "next typegen && tsc --noEmit",
+    "test:export": "node scripts/check.mjs"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "1.5.0",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "lucide-react": "1.84.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwind-merge": "3.7.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "playwright-core": "1.65.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": "24.22.2"
+  },
+  "packageManager": "pnpm@10.22.0+sha512.bf049efe995b28f527fd2b41ae0474ce29186f7edcb3bf545087bd61fbbebb2bf75362d1307fda09c2d288e1e499787ac12d4fcb617a974718a6051f2eee741c"
+}

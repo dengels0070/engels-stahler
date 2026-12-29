@@ -1,0 +1,24 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 150,
+  "ignorePatterns": [
+    "public",
+    "archive.json",
+    ".rulesync",
+    ".next",
+    ".vercel",
+    "node_modules",
+    "out",
+    "dist",
+    "build",
+    "coverage",
+    "next-env.d.ts",
+    "pnpm-lock.yaml",
+    "*.tsbuildinfo",
+    "*.min.js",
+    "*.min.css"
+  ],
+  "sortImports": true,
+  "sortTailwindcss": { "functions": ["cn", "clsx", "cva"] },
+  "sortPackageJson": {}
+}

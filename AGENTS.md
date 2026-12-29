@@ -1,35 +1,7 @@
-# Engels–Stahler deployment instructions
+# Family tree frontend
 
-## GitHub Pages release verification
+This is the public source repository. Keep the private archive, local export tools, credentials and unpublished media outside it. Use only the reviewed public edition for data updates. Review the staged diff before pushing.
 
-A local build and a successful `git push` do not prove that the public family site has updated. Never report a deployment as live until the cache-busted public HTML matches the generated local HTML.
+Edit the application in `src/`. Run `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm format:check`, `pnpm build` and `pnpm test:export`. The export test uses Chrome. For family changes, check the visible names, links and uncertainty labels on both desktop and mobile. Preserve existing deep links.
 
-After changing the archive or site:
-
-1. Build both editions from this directory.
-   ```bash
-   research/.venv/bin/python build.py
-   research/.venv/bin/python public_site.py
-   ```
-2. Commit and push the generated files from `sites/github-pages`.
-3. Record the pushed commit.
-   ```bash
-   git -C sites/github-pages rev-parse HEAD
-   git -C sites/github-pages ls-remote origin refs/heads/main
-   ```
-4. Fetch the public page with a fresh query string and no-cache header. Do not use a cached browser tab as deployment evidence.
-   ```bash
-   check="$(date +%s)-$(git -C sites/github-pages rev-parse --short HEAD)"
-   curl -L --fail --silent --show-error -H 'Cache-Control: no-cache' \
-     "https://dengels0070.github.io/engels-stahler/index.html?check=$check" \
-     -o /tmp/engels-stahler-live.html
-   sha256sum /tmp/engels-stahler-live.html sites/github-pages/index.html
-   ```
-5. Treat the deployment as complete only when the two SHA-256 hashes are identical. Retry for up to 90 seconds because GitHub Pages propagation can lag behind the push. If the hashes differ, say that the push succeeded but the public deployment is still pending.
-6. Run a public smoke check for every change-specific marker and for removed UI text. For this archive, the check must include the new FamilySearch IDs when those records were changed and must confirm that `Research leads` and `research-leads` are absent from the live HTML and `app.js`.
-
-The generated page must include an `engels-build` meta marker and content-hashed query strings for `app.js` and `style.css`. A fixed asset version can leave an already-open browser on an older bundle. If the marker or asset hash does not change after a content update, stop and fix `public_site.py` before publishing.
-
-When a change adds or reconnects family members, verify the rendered fan chart in Chrome as well as the HTML JSON. The expected names must be visibly present in the chart or in the intended search/profile surface. Record the visible labels in the release check. Presence of a person ID in `index.html` alone does not prove that the person is connected to the visible tree.
-
-A `git push` receipt, a changed `Last-Modified` header, or a successful local build alone is insufficient evidence of a live update.
+Commit the source and approved inputs only. GitHub Actions publishes `out/` after tests pass on main. Check the deployment run and the public URL before reporting a release. Compare the cache-busted homepage SHA-256 with the build and check the affected interactions on the live site. Keep the build marker and versioned asset URLs in sync.

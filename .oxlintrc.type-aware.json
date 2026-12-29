@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": [
+    "public",
+    "archive.json",
+    ".next",
+    ".vercel",
+    "node_modules",
+    "out",
+    "dist",
+    "build",
+    "coverage",
+    "next-env.d.ts",
+    "*.tsbuildinfo"
+  ],
+  "plugins": ["typescript"],
+  "categories": {
+    "correctness": "off"
+  },
+  "rules": {
+    "typescript/no-base-to-string": "error"
+  }
+}

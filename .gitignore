@@ -1,0 +1,13 @@
+.next/
+node_modules/
+out/
+next-env.d.ts
+*.tsbuildinfo
+/public/version.json
+.env*
+*.local
+.DS_Store
+*.ged
+*.gedcom
+*.sqlite*
+/Engels-Stahler-Family.html

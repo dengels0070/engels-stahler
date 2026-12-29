@@ -1,0 +1,53 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "extends": ["./oxlint-base.jsonc"],
+  "ignorePatterns": [
+    "public",
+    "archive.json",
+    ".next",
+    ".vercel",
+    "node_modules",
+    "out",
+    "dist",
+    "build",
+    "coverage",
+    "next-env.d.ts",
+    "*.tsbuildinfo"
+  ],
+  "plugins": ["eslint", "oxc", "react", "unicorn", "typescript", "import", "nextjs", "jsx-a11y"],
+  "rules": {
+    "react-in-jsx-scope": "off",
+    "nextjs/no-img-element": "off",
+    "react/no-array-index-key": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}", "middleware.ts", "next.config.ts", "instrumentation*.ts"],
+      "rules": {
+        "no-unused-vars": [
+          "warn",
+          {
+            "argsIgnorePattern": "^_",
+            "varsIgnorePattern": "^_",
+            "caughtErrorsIgnorePattern": "^_"
+          }
+        ],
+        "prefer-const": "error",
+        "no-var": "error",
+        "react/rules-of-hooks": "error",
+        // Missing effect dependencies and setState in an effect leave stale or wiped state. To reset state when a prop or the
+        // route changes, compare with the previous value during render, as HeaderMobileMenu does.
+        "react/exhaustive-deps": "error",
+        "react/set-state-in-effect": "error",
+        "react/only-export-components": ["warn", { "allowConstantExport": true }],
+        "typescript/consistent-type-imports": ["warn", { "prefer": "type-imports" }]
+      }
+    },
+    {
+      "files": ["src/app/**/*.{ts,tsx}"],
+      "rules": {
+        "react/only-export-components": "off"
+      }
+    }
+  ]
+}

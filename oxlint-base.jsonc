@@ -1,0 +1,62 @@
+{
+  "categories": {
+    "correctness": "warn",
+    "suspicious": "warn",
+    "perf": "warn",
+  },
+  "rules": {
+    "eslint/no-shadow": "off",
+    "eslint/no-await-in-loop": "off",
+    "import/no-unassigned-import": [
+      "warn",
+      {
+        "allow": ["**/*.css"],
+      },
+    ],
+    "eslint/no-console": "error",
+    // A component defined inside another is a new type on every render, so React remounts it and its inputs lose focus and text.
+    "react/static-components": "error",
+    "jsx-a11y/control-has-associated-label": [
+      "error",
+      {
+        "depth": 5,
+        "ignoreElements": ["audio", "canvas", "embed", "input", "textarea", "tr", "td", "video"],
+      },
+    ],
+    "jsx-a11y/label-has-associated-control": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@tabler/icons-react",
+            "message": "Import Tabler icons from react-icons/tb.",
+          },
+          {
+            "name": "openai",
+            "message": "Wrap LLM clients with Langfuse so calls are traced. Ask before adding a TypeScript LLM client.",
+          },
+          {
+            "name": "@anthropic-ai/sdk",
+            "message": "Wrap LLM clients with Langfuse so calls are traced. Ask before adding a TypeScript LLM client.",
+          },
+        ],
+      },
+    ],
+  },
+  "overrides": [
+    {
+      "files": ["**/scripts/**", "**/__tests__/**", "**/*.test.ts", "**/*.test.tsx", "**/bombadil/**", "**/*.config.ts", "**/*.config.mjs"],
+      "rules": {
+        "eslint/no-console": "off",
+      },
+    },
+    {
+      "files": ["**/__tests__/**", "**/*.test.tsx"],
+      "rules": {
+        "jsx-a11y/control-has-associated-label": "off",
+        "jsx-a11y/label-has-associated-control": "off",
+      },
+    },
+  ],
+}
