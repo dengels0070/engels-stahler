@@ -267,10 +267,11 @@ function Profile({
             <section className="jacobs-sources">
               <h3>Was the elder of Kretinga our Mark?</h3>
               <p>
-                Movsha, Zelik and Faivish each appear as a son of Mark. In nearby Kretinga, a witness named Marek Berelowicz as one of two men
-                managing a Jewish brotherhood’s funds. We know who worked with Marek. We still need a record connecting him to one of the brothers.
+                Zelik’s son Markus was born around 1789. Eight years later, Marek Berelowicz represented Kretinga as an elder. Could the boy have
+                carried his grandfather’s name while his grandfather was still alive?
               </p>
               {sourceLinks([
+                ["markus-timing", "Was Markus named for his grandfather?"],
                 ["mark-and-marek", "Compare the three brothers with the elder"],
                 ["marek-funds", "Read the witness’s testimony"],
                 ["kretinga-plots", "The 1797 sale in Kretinga"],
