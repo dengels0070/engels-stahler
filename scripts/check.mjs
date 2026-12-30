@@ -153,11 +153,17 @@ try {
     await loc(".branch-list > .branch-name").filter({ hasText: "Movsha Yakub of Darbėnai" }).click();
     await branchRow("movsha-darbenai").locator("[aria-current]").waitFor();
     await button("Expand Iosel Yakob", "#branches");
+    for (const id of ["david-yakob-1877", "movsha-yakob-1877", "yankel-yakob-1877"]) {
+      assert.match(await branchRow(id).innerText(), /Son · family-accepted, unproven/);
+      assert.equal(data.people[id].kin["iosel-darbenai"], "Father · family-accepted, unproven");
+    }
+    assert.equal(data.people["louis-jacobson-halifax"].kin["david-yakob-1877"], undefined);
+    assert.equal(data.people["david-yakob-1877"].kin["louis-jacobson-halifax"], undefined);
     const hirsh = branchRow("hirsh-jacob");
     assert.match(await hirsh.innerText(), /Possible son · provisional/);
     assert.equal(await hirsh.evaluate((row) => getComputedStyle(row, "::before").borderTopStyle), "dotted");
     await button("Expand Hirsh Jacob", "#branches");
-    assert.match(await branchRow("chana-eta-jacob").innerText(), /Chana Eta Jacob\s+Wife/);
+    assert.match(await branchRow("chana-eta-jacob").innerText(), /Chana Eta Zucker\s+Wife/);
     for (const id of ["chia-bloom", "esther-jacobson", "lena-jacobson-cohen", "joseph-jacobson-mi"]) {
       const child = data.people[id];
       assert.equal(child.anchor, "hirsh-jacob");
