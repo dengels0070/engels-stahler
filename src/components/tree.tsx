@@ -314,6 +314,16 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
                   Zoom to Adelson · provisional
                 </button>
               )}
+              {!only && depth >= 6 && (
+                <button
+                  onClick={() => {
+                    close();
+                    actions.current?.branch("21");
+                  }}
+                >
+                  Zoom to Garber · provisional
+                </button>
+              )}
               {!only && depth >= 7 && (
                 <button
                   onClick={() => {
