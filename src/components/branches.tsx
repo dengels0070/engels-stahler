@@ -49,7 +49,7 @@ export function Branches({ start, close }: { start: string; close: () => void })
       .join(" · ");
     return (
       <li key={id}>
-        <div className="branch-row" data-person={id}>
+        <div className="branch-row" data-person={id} data-proposed={uncertain ? true : undefined}>
           {children ? (
             <button className="branch-toggle" aria-expanded={open} aria-label={(open ? "Collapse " : "Expand ") + p.name} onClick={() => toggle(id)}>
               {open ? <Minus className="icon" /> : <Plus className="icon" />}

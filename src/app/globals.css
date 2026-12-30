@@ -201,6 +201,9 @@ header .branch-launch {
   width: 17px;
   border-top: 1px solid #c9d5cc;
 }
+.branch-list li li > .branch-row[data-proposed]:before {
+  border-top: 2px dotted #92622b;
+}
 .branch-toggle,
 .branch-end {
   position: relative;
@@ -286,6 +289,10 @@ header .branch-launch {
   .branch-toggle,
   .branch-end {
     transform: translateX(-10px);
+  }
+  .branch-row[data-proposed] .branch-toggle,
+  .branch-row[data-proposed] .branch-end {
+    transform: none;
   }
   .branch-row .branch-name {
     margin-left: -10px;
