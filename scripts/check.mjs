@@ -1029,8 +1029,9 @@ try {
     assert.equal(await isaac.count(), 0);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 54);
-    for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "142"]) {
+    assert.equal(await count(".sector"), 55);
+    assert.equal(await count('.sector[data-id="119"]'), 0);
+    for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "118", "142"]) {
       const label = await loc('.sector[data-id="' + key + '"]').textContent();
       assert(label.includes(data.people[key].short.split(" ")[0]));
       console.log("Supported", key, label);
