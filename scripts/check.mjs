@@ -577,14 +577,14 @@ try {
           ["sholom-levi", "Son-in-law · family-confirmed"],
           ["rokha-darbenai", "Daughter · family-confirmed"],
           ["markus-darbenai", "Son"],
-          ["iosel-zelik", "Probable son"],
+          ["iosel-zelik", "Son · family-confirmed"],
           ["iankel-zelik", "Possible son · provisional"],
         ],
       ],
       [
         "iosel-zelik",
         [
-          ["zelik-darbenai", "Probable father"],
+          ["zelik-darbenai", "Father · family-confirmed"],
           ["mira-57", "Wife"],
           ["zelik-iosel", "Son"],
           ["ryfka-iosel57", "Daughter · name tentative"],
@@ -1029,8 +1029,24 @@ try {
     assert.equal(await isaac.count(), 0);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 55);
-    assert.equal(await count('.sector[data-id="119"]'), 0);
+    assert.equal(await count(".sector"), 62);
+    for (const [id, name, qualification] of [
+      ["18", "Harry Kitchenoff", "Probable father"],
+      ["19", "Bessie Danzig", "Probable mother"],
+      ["46", "Nehemiah", "Given name only"],
+      ["63", "Hannah Goldberg", "Family mother"],
+      ["119", "Lottie", "Probable mother"],
+      ["124", "Kiwa Szklar", "Probable"],
+      ["125", "Tauba Ryfka", "Probable"],
+    ]) {
+      const sector = loc('.sector[data-id="' + id + '"]');
+      const text = await sector.textContent();
+      assert(text.includes(name) && text.includes(qualification), text);
+      assert.doesNotMatch(text, /Khemko|Bruk/);
+    }
+    for (const id of ["36", "38", "47", "92", "126", "127", "249", "250", "251"]) {
+      assert.equal(await count('.sector[data-id="' + id + '"]'), 0);
+    }
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "118", "142"]) {
       const label = await loc('.sector[data-id="' + key + '"]').textContent();
       assert(label.includes(data.people[key].short.split(" ")[0]));

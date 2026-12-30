@@ -525,7 +525,7 @@ function Profile({
                 sourceLinks([
                   ["zelik-yakub", "Compare Movsha and Zelik"],
                   ["zelik-41", "Sroel and Efraim in household 41"],
-                  ["iosel-57", "Iosel · probable son in household 57"],
+                  ["iosel-57", "Iosel · family-confirmed son in household 57"],
                   ["iankel-47", "Iankel · possible son in household 47"],
                 ])}
               {sourceLinks([

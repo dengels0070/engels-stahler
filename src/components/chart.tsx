@@ -48,7 +48,7 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
         level,
         color: tint,
         name: (only && p.supportedName) || p.short || p.name,
-        subtitle: (!only && p.chartNote) || p.dates,
+        subtitle: ((!only || !p.supportedName) && p.chartNote) || p.dates,
         tentative: !!(p.uncertain || (!only && p.supportedName)),
         next:
           id === "48" && !only
@@ -60,7 +60,12 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
   const [root] = branch(1, 0, "#fffef8");
   function shape({ id, tentative, lane }: Entry, children: ReactNode) {
     const p = P[id];
-    const title = [(only && p.supportedName) || p.name, lane !== undefined && p.relation, !only && p.chartNote, tentative && "Unconfirmed link"]
+    const title = [
+      (only && p.supportedName) || p.name,
+      lane !== undefined && p.relation,
+      (!only || !p.supportedName) && p.chartNote,
+      tentative && "Unconfirmed link",
+    ]
       .filter(Boolean)
       .join(" · ");
     return (
