@@ -161,9 +161,10 @@ try {
     for (const id of ["chia-bloom", "esther-jacobson", "lena-jacobson-cohen", "joseph-jacobson-mi"]) {
       const child = data.people[id];
       assert.equal(child.anchor, "hirsh-jacob");
-      assert.equal(child.kin["hirsh-jacob"], "Probable father");
-      assert.equal(child.kin["chana-eta-jacob"], "Probable mother");
-      assert.match(await branchRow(id).innerText(), /Probable (daughter|son)/);
+      const accepted = id === "chia-bloom" || id === "lena-jacobson-cohen";
+      assert.equal(child.kin["hirsh-jacob"], accepted ? "Father" : "Probable father");
+      assert.equal(child.kin["chana-eta-jacob"], accepted ? "Mother" : "Probable mother");
+      assert.match(await branchRow(id).innerText(), accepted ? /Daughter/ : /Probable (daughter|son)/);
     }
     await button("Collapse Iosel Yakob", "#branches");
     assert.equal(await hirsh.count(), 0);
