@@ -1029,22 +1029,27 @@ try {
     assert.equal(await isaac.count(), 0);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 62);
+    assert.equal(await count(".sector"), 67);
     for (const [id, name, qualification] of [
       ["18", "Harry Kitchenoff", "Probable father"],
       ["19", "Bessie Danzig", "Probable mother"],
+      ["36", "Zalman", "Given name only"],
+      ["38", "Getzil", "Given name only"],
       ["46", "Nehemiah", "Given name only"],
       ["63", "Hannah Goldberg", "Family mother"],
       ["119", "Lottie", "Probable mother"],
       ["124", "Kiwa Szklar", "Probable"],
       ["125", "Tauba Ryfka", "Probable"],
+      ["126", "Abram Icek Goldberg", "Family-confirmed"],
+      ["127", "Gitla Goldberg", "Family-confirmed"],
+      ["249", "Fejga z Berków", "Probable mother"],
     ]) {
       const sector = loc('.sector[data-id="' + id + '"]');
       const text = await sector.textContent();
       assert(text.includes(name) && text.includes(qualification), text);
       assert.doesNotMatch(text, /Khemko|Bruk/);
     }
-    for (const id of ["36", "38", "47", "92", "126", "127", "249", "250", "251"]) {
+    for (const id of ["37", "39", "47", "92", "93", "238", "239", "248", "250", "251", "252", "253", "254", "255", "498"]) {
       assert.equal(await count('.sector[data-id="' + id + '"]'), 0);
     }
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "118", "142"]) {

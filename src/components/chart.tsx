@@ -200,8 +200,8 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
     const [ex, ey] = point(mid, R);
     addExpander(id, ex, ey);
     const showFace = p.img && !(only && p.supportedName);
-    const group = !!(family || p.fanFamily);
     const siblings = (family || p.fanFamily || p.fanSiblings || []).filter((s) => !only || supported(s));
+    const group = siblings.length > 0 && !!(family || p.fanFamily);
     const compact = level >= 5 && siblings.length > 0,
       twoRows = siblings.length > 3;
     const stacked = showFace && level === 4 && !twoRows;
