@@ -458,6 +458,8 @@ try {
       ["jacobsohn-father", "movsha-darbenai", "Father · family-confirmed"],
       ["35", "71", "Mother · family-confirmed"],
       ["71", "142", "Father"],
+      ["9", "18", "Father · family-confirmed"],
+      ["9", "19", "Mother · family-confirmed"],
       ["19", "38", "Father · family-confirmed"],
       ["ida-danzig", "38", "Father"],
       ["19", "esther-ida-danzig", "Mother · family-confirmed"],
@@ -1059,8 +1061,8 @@ try {
     assert.equal(await count(".sector"), 68);
     assert.equal(data.people["esther-ida-danzig"].slot, 39);
     for (const [id, name, qualification] of [
-      ["18", "Harry Kitchenoff", "Probable father"],
-      ["19", "Bessie Danzig", "Probable mother"],
+      ["18", "Harry Kitchenoff", "Family-confirmed"],
+      ["19", "Bessie Danzig", "Family-confirmed"],
       ["36", "Zalman", "Given name only"],
       ["38", "Getzel Danzig", "Family-confirmed"],
       ["esther-ida-danzig", "Esther Bluch?", "Family-confirmed"],
