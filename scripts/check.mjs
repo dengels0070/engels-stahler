@@ -110,7 +110,7 @@ try {
     assert.equal(all.length, Object.keys(data.people).length);
     assert.deepEqual(Object.fromEntries(all), Object.fromEntries(Object.entries(data.people).map(([id, p]) => [id, p.name])));
     assert(await loc(".branch-list").evaluate((el) => el.scrollWidth <= el.clientWidth));
-    assert.match(await branchRow("isaac-provisional").innerText(), /Possible father · provisional/);
+    assert.match(await branchRow("isaac-provisional").innerText(), /Father · family-confirmed/);
     assert.match(await branchRow("jakub-plunge-father").innerText(), /Father · family-confirmed/);
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
@@ -249,13 +249,13 @@ try {
     assert.deepEqual(data.people["jakub-plunge-father"].kin, {
       "mark-darbenai": "Son · family-confirmed",
       "seynia-plunge": "Wife · family-confirmed",
-      "isaac-provisional": "Possible father · provisional",
+      "isaac-provisional": "Father · family-confirmed",
     });
-    const isaac = loc('.sector.uncertain[data-id="isaac-provisional"]');
-    assert.deepEqual(await isaac.locator("text").allTextContents(), ["Isaac · Provisional"]);
-    assert.notEqual(await isaac.locator("path").evaluate((el) => getComputedStyle(el).strokeDasharray), "none");
-    await button("Isaac · possible father · provisional", "#panel");
-    assert.match(await loc("#panel .profile small").innerText(), /Possible father of Jakub · provisional · generation 11/);
+    const isaac = loc('.sector:not(.uncertain)[data-id="isaac-provisional"]');
+    assert.deepEqual(await isaac.locator("text").allTextContents(), ["Isaac · Family-confirmed"]);
+    assert.equal(await isaac.locator("path").evaluate((el) => getComputedStyle(el).strokeDasharray), "none");
+    await button("Isaac · father · family-confirmed", "#panel");
+    assert.match(await loc("#panel .profile small").innerText(), /Father of Jakub · family-confirmed · generation 11/);
     await button("Read the 1721 inventory entry", "#panel");
     assert.match(await loc(".viewer").innerText(), /Jokūbas Isakavičius/);
     await button("Close", ".viewer");
@@ -272,7 +272,7 @@ try {
       .evaluate((img) => img.decode());
     assert.match(await loc(".viewer").innerText(), /Nosin son of Jakub/);
     await goto("#person:isaac-provisional");
-    await button("Jakub · possible son · provisional", "#panel");
+    await button("Jakub · son · family-confirmed", "#panel");
     assert.deepEqual(data.people["icel-leybowicz"].kin, {});
     await button("Mark · son · family-confirmed", "#panel");
     await button("Icel Leybowicz · lodger", "#panel");
@@ -448,7 +448,7 @@ try {
     await button("Zoom to Moses Jacobs · parents");
     console.log(width, "clean chart, age sources, household and branch passed");
     for (const [child, parent, label] of [
-      ["jakub-plunge-father", "isaac-provisional", "Possible father · provisional"],
+      ["jakub-plunge-father", "isaac-provisional", "Father · family-confirmed"],
       ["mark-darbenai", "jakub-plunge-father", "Father · family-confirmed"],
       ["mark-darbenai", "seynia-plunge", "Mother · family-confirmed"],
       ["movsha-darbenai", "mark-darbenai", "Father · family-confirmed"],
@@ -457,6 +457,11 @@ try {
       ["32", "keersusky-mother", "Mother · family-confirmed"],
       ["jacobsohn-father", "movsha-darbenai", "Father · family-confirmed"],
       ["17", "34", "Father · family-confirmed"],
+      ["21", "42", "Father · family-confirmed"],
+      ["42", "84", "Father"],
+      ["84", "168", "Father"],
+      ["168", "336", "Father"],
+      ["sora-dobrin", "34", "Brother · family-confirmed"],
       ["35", "71", "Mother · family-confirmed"],
       ["71", "142", "Father"],
       ["9", "18", "Father · family-confirmed"],
@@ -521,7 +526,7 @@ try {
         [
           ["mark-darbenai", "Son · family-confirmed"],
           ["seynia-plunge", "Wife · family-confirmed"],
-          ["isaac-provisional", "Possible father · provisional"],
+          ["isaac-provisional", "Father · family-confirmed"],
         ],
       ],
       [
@@ -533,7 +538,7 @@ try {
       ],
       ["pesia-wulf", [["markus-pesia", "Husband · family-confirmed"]]],
       ["markus-pesia", [["pesia-wulf", "Wife · family-confirmed"]]],
-      ["isaac-provisional", [["jakub-plunge-father", "Possible son · provisional"]]],
+      ["isaac-provisional", [["jakub-plunge-father", "Son · family-confirmed"]]],
       ["jokubas-1721", [["isaac-1721", "Father · family-confirmed"]]],
       ["isaac-1721", [["jokubas-1721", "Son · family-confirmed"]]],
       ["jankiel-1765", [["isaac-1765", "Father · family-confirmed"]]],
@@ -932,6 +937,12 @@ try {
       await loc("article h2").filter({ hasText: record.title }).waitFor();
       assert.equal(await loc("article a").first().getAttribute("href"), record.url);
     }
+    await goto("#person:34");
+    await button("Show in tree", "#panel");
+    const sora = loc('.fan-sibling:not(.uncertain)[data-id="sora-dobrin"]');
+    assert.equal(await sora.textContent(), "Sora Dobrin");
+    await sora.click();
+    await loc("#panel h1").filter({ hasText: "Sora Grinberg Dobrin" }).waitFor();
     await goto("#person:8");
     await button("Show in tree", "#panel");
     const siblings = ["louise-schenitz", "walter", "gilbert", "elinore"];
@@ -1040,7 +1051,7 @@ try {
     assert.equal((await jakub.count()) + (await seynia.count()), 0);
     await button("Generations");
     await page
-      .getByText(/10 supported generations/)
+      .getByText(/11 supported generations/)
       .first()
       .waitFor();
     await button("10 generations");
@@ -1056,10 +1067,10 @@ try {
     assert.equal(await branch.count(), 0);
     assert.equal(await count(".sh-zoom"), 0);
     await loc(".legend").waitFor();
-    assert.equal(await isaac.count(), 0);
+    assert.equal(await isaac.count(), 1);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 70);
+    assert.equal(await count(".sector"), 75);
     assert.equal(data.people["esther-ida-danzig"].slot, 39);
     for (const [id, name, qualification] of [
       ["18", "Harry Kitchenoff", "Family-confirmed"],
@@ -1068,6 +1079,8 @@ try {
       ["36", "Zalman", "Given name only"],
       ["38", "Getzel Danzig", "Family-confirmed"],
       ["esther-ida-danzig", "Esther Bluch?", "Family-confirmed"],
+      ["42", "Tsodyk Garbar", "Family-confirmed"],
+      ["isaac-provisional", "Isaac", "Family-confirmed"],
       ["46", "Nehemiah", "Given name only"],
       ["63", "Hannah Goldberg", "Family mother"],
       ["68", "Beniamin Grinberg", "Surname inferred"],
@@ -1129,12 +1142,11 @@ try {
     for (const [node, id] of [
       [jakub, "jakub-plunge-father"],
       [seynia, "seynia-plunge"],
+      [isaac, "isaac-provisional"],
     ]) {
       await solid(loc('.branch-link:not(.proposed)[data-parent="' + id + '"]'));
       assert.deepEqual(await node.locator("text").allTextContents(), [data.people[id].name, "Family-confirmed"]);
     }
-    await loc('.branch-link.proposed[data-parent="isaac-provisional"]').waitFor({ state: "attached" });
-    assert.deepEqual(await isaac.locator("text").allTextContents(), ["Isaac", "Provisional"]);
     await verifyAdelson("pedigree");
     await verifyBranch("pedigree", "sh-uncle");
     assert.equal(await count(".sector"), ids.length + 5);

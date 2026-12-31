@@ -440,16 +440,19 @@ function Profile({
               </button>
               <p>Jankiel Izakowicz was living with his wife in 1765, when Seynia was already widowed. His name also means Jakub, son of Isaac.</p>
               <button onClick={() => select("person:jakub-plunge-father")}>
-                Jakub · possible son · provisional <ChevronRight className="icon" />
+                Jakub · son · family-confirmed <ChevronRight className="icon" />
               </button>
             </section>
           )}
           {id === "jakub-plunge-father" && (
             <section className="jacobs-sources">
-              <h3>Who was Jakub’s father?</h3>
-              <p>A 1721 inventory lists a homeowner whose name likely means Jakub, son of Isaac. We don’t know whether he was Marek’s father.</p>
+              <h3>Isaac, Jakub’s father</h3>
+              <p>
+                The family confirms Isaac as Jakub’s father. A 1721 inventory names a homeowner whose name also means Jakub, son of Isaac. His
+                identity remains uncertain.
+              </p>
               <button onClick={() => select("person:isaac-provisional")}>
-                Isaac · possible father · provisional <ChevronRight className="icon" />
+                Isaac · father · family-confirmed <ChevronRight className="icon" />
               </button>
               <h3>Mark’s household</h3>
               <button onClick={() => select("person:mark-darbenai")}>
