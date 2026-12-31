@@ -460,6 +460,8 @@ try {
       ["71", "142", "Father"],
       ["19", "38", "Father · family-confirmed"],
       ["ida-danzig", "38", "Father"],
+      ["19", "esther-ida-danzig", "Mother · family-confirmed"],
+      ["ida-danzig", "esther-ida-danzig", "Mother"],
     ]) {
       await goto("#person:" + child);
       await button("Family", "#panel");
@@ -1054,12 +1056,14 @@ try {
     assert.equal(await isaac.count(), 0);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 67);
+    assert.equal(await count(".sector"), 68);
+    assert.equal(data.people["esther-ida-danzig"].slot, 39);
     for (const [id, name, qualification] of [
       ["18", "Harry Kitchenoff", "Probable father"],
       ["19", "Bessie Danzig", "Probable mother"],
       ["36", "Zalman", "Given name only"],
       ["38", "Getzel Danzig", "Family-confirmed"],
+      ["esther-ida-danzig", "Esther Bluch?", "Family-confirmed"],
       ["46", "Nehemiah", "Given name only"],
       ["63", "Hannah Goldberg", "Family mother"],
       ["119", "Lottie", "Probable mother"],
@@ -1074,7 +1078,7 @@ try {
       assert(text.includes(name) && text.includes(qualification), text);
       assert.doesNotMatch(text, /Khemko|Bruk/);
     }
-    for (const id of ["37", "39", "47", "92", "93", "238", "239", "248", "250", "251", "252", "253", "254", "255", "498"]) {
+    for (const id of ["37", "47", "92", "93", "238", "239", "248", "250", "251", "252", "253", "254", "255", "498"]) {
       assert.equal(await count('.sector[data-id="' + id + '"]'), 0);
     }
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "118", "142"]) {
