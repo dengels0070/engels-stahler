@@ -458,6 +458,8 @@ try {
       ["jacobsohn-father", "movsha-darbenai", "Father · family-confirmed"],
       ["35", "71", "Mother · family-confirmed"],
       ["71", "142", "Father"],
+      ["19", "38", "Father · family-confirmed"],
+      ["ida-danzig", "38", "Father"],
     ]) {
       await goto("#person:" + child);
       await button("Family", "#panel");
@@ -477,6 +479,7 @@ try {
     }
     for (const [old, id, alias] of [
       ["nokhum-darbenai", "jacobsohn-father", "Nokhum Yakub"],
+      ["getzel-danzig", "38", "Getzil"],
       ["khana-darbenai", "keersusky-mother", "Khana of Darbėnai"],
     ]) {
       assert(!data.people[old]);
@@ -1056,7 +1059,7 @@ try {
       ["18", "Harry Kitchenoff", "Probable father"],
       ["19", "Bessie Danzig", "Probable mother"],
       ["36", "Zalman", "Given name only"],
-      ["38", "Getzil", "Given name only"],
+      ["38", "Getzel Danzig", "Family-confirmed"],
       ["46", "Nehemiah", "Given name only"],
       ["63", "Hannah Goldberg", "Family mother"],
       ["119", "Lottie", "Probable mother"],

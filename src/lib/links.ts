@@ -8,6 +8,7 @@ export interface Route {
 }
 export const home: Route = { view: "Tree", branch: branches[0], media: "All artifacts", index: false, everything: false };
 const mergedPeople = new Map([
+  ["getzel-danzig", "38"],
   ["marek-plunge", "mark-darbenai"],
   ["jakub-provisional", "jakub-plunge-father"],
   ["nokhum-darbenai", "jacobsohn-father"],
