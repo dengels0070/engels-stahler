@@ -456,6 +456,7 @@ try {
       ["32", "jacobsohn-father", "Father · family-confirmed"],
       ["32", "keersusky-mother", "Mother · family-confirmed"],
       ["jacobsohn-father", "movsha-darbenai", "Father · family-confirmed"],
+      ["17", "34", "Father · family-confirmed"],
       ["35", "71", "Mother · family-confirmed"],
       ["71", "142", "Father"],
       ["9", "18", "Father · family-confirmed"],
@@ -1058,16 +1059,18 @@ try {
     assert.equal(await isaac.count(), 0);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 68);
+    assert.equal(await count(".sector"), 70);
     assert.equal(data.people["esther-ida-danzig"].slot, 39);
     for (const [id, name, qualification] of [
       ["18", "Harry Kitchenoff", "Family-confirmed"],
       ["19", "Bessie Danzig", "Family-confirmed"],
+      ["34", "Wulf Grinberg", "Family-confirmed"],
       ["36", "Zalman", "Given name only"],
       ["38", "Getzel Danzig", "Family-confirmed"],
       ["esther-ida-danzig", "Esther Bluch?", "Family-confirmed"],
       ["46", "Nehemiah", "Given name only"],
       ["63", "Hannah Goldberg", "Family mother"],
+      ["68", "Beniamin Grinberg", "Surname inferred"],
       ["119", "Lottie", "Probable mother"],
       ["124", "Kiwa Szklar", "Probable"],
       ["125", "Tauba Ryfka", "Probable"],
