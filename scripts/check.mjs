@@ -118,19 +118,12 @@ try {
     assert.match(await branchRow("jakub-plunge-father").innerText(), /Father · family-confirmed/);
     assert.match(await branchRow("jakub-markus").innerText(), /kinship unknown/);
     assert.match(await branchRow("izak-kretinga").innerText(), /kinship unknown/);
-    for (const id of [
-      "marek-elder",
-      "jankiel-dawidowicz",
-      "hirsz-dawidowicz",
-      "jokubas-1721",
-      "jankiel-1765",
-      "jakub-izak",
-      "icel-leybowicz",
-      "pesia-wulf",
-    ]) {
+    for (const id of ["marek-elder", "jankiel-dawidowicz", "hirsz-dawidowicz", "jankiel-1765", "jakub-izak", "icel-leybowicz", "pesia-wulf"]) {
       assert.match(await branchRow(id).innerText(), /kinship unknown/);
       assert.equal(data.people["mark-darbenai"].kin[id], undefined);
     }
+    assert.match(await branchRow("jokubas-1721").innerText(), /provisional/i);
+    assert.equal(data.people["jokubas-1721"].kin["jakub-plunge-father"], "Same man · provisional");
     assert.deepEqual(data.people["marek-elder"].kin, {});
     assert.equal(data.people["markus-darbenai"].death, "1860");
     assert.match(data.people["markus-darbenai"].bio, /Mordechai/);
@@ -254,6 +247,7 @@ try {
       "mark-darbenai": "Son · family-confirmed",
       "seynia-plunge": "Wife · family-confirmed",
       "isaac-provisional": "Father · family-confirmed",
+      "jokubas-1721": "Same man · provisional",
     });
     const isaac = loc('.sector:not(.uncertain)[data-id="isaac-provisional"]');
     assert.deepEqual(await isaac.locator("text").allTextContents(), ["Isaac · Family-confirmed"]);
@@ -468,6 +462,13 @@ try {
       ["34", "68", "Father · family-confirmed"],
       ["sora-dobrin", "68", "Father · family-confirmed"],
       ["68", "136", "Father"],
+      ["61", "122", "Father · family-accepted, provisional"],
+      ["61", "123", "Mother · family-accepted, provisional"],
+      ["40", "80", "Father · family-accepted, provisional"],
+      ["23", "47", "Mother · family-accepted, provisional"],
+      ["47", "94", "Father · family-accepted, provisional"],
+      ["125", "251", "Mother · family-accepted, provisional"],
+      ["251", "502", "Father · family-accepted, provisional"],
       ["sora-dobrin", "34", "Brother · family-confirmed"],
       ["35", "71", "Mother · family-confirmed"],
       ["71", "142", "Father"],
@@ -938,6 +939,9 @@ try {
       "moushe-nokes",
       "dorbyan-1923",
       "jacobs-paterson-1892",
+      "merkine-widow",
+      "ludza-beinish",
+      "shemaria-1905",
       "darbenai-two-households",
       "darbenai-recount",
       "sertupe-yakob",
@@ -1045,7 +1049,7 @@ try {
         if (id === "232" || id === "234") {
           assert.deepEqual(await shape.locator("text").allTextContents(), [data.people[id].name, "Provisional"]);
           assert(await shape.locator(".sub").isVisible());
-          assert.match(await shape.getAttribute("class"), /uncertain/);
+          assert.doesNotMatch(await shape.getAttribute("class"), /uncertain/);
         }
       }
       console.log(width, style, "Faivish · Provisional and Leiba · Provisional visible with Abraham Adelson and Hodis[?]");
@@ -1086,7 +1090,7 @@ try {
     assert.equal(await isaac.count(), 1);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 76);
+    assert.equal(await count(".sector"), 94);
     assert.equal(data.people["esther-ida-danzig"].slot, 39);
     for (const [id, name, qualification] of [
       ["18", "Harry Kitchenoff", "Family-confirmed"],
@@ -1097,7 +1101,7 @@ try {
       ["esther-ida-danzig", "Esther Bluch?", "Family-confirmed"],
       ["42", "Tsodyk Garbar", "Family-confirmed"],
       ["isaac-provisional", "Isaac", "Family-confirmed"],
-      ["46", "Nehemiah", "Given name only"],
+      ["46", "Nehemiah", "Provisional ID"],
       ["63", "Hannah Goldberg", "Family mother"],
       ["68", "Beinish Elia Grinberg", "Family-confirmed"],
       ["136", "Mordechai", "Given name only"],
@@ -1113,7 +1117,18 @@ try {
       assert(text.includes(name) && text.includes(qualification), text);
       assert.doesNotMatch(text, /Khemko|Bruk/);
     }
-    for (const id of ["37", "47", "92", "93", "238", "239", "248", "250", "251", "252", "253", "254", "255", "498"]) {
+    for (const id of ["47", "80", "92", "94", "122", "123", "232", "234", "250", "251", "252", "253", "254", "255", "498", "502", "506", "510"]) {
+      const parent = data.people[id];
+      const childId = String(Math.floor(Number(id) / 2));
+      const sector = loc('.sector[data-id="' + id + '"]');
+      const text = await sector.textContent();
+      assert(text.includes(parent.short) && text.includes("Provisional"), text);
+      assert.match(parent.kin[childId], /family-accepted, provisional/);
+      assert.match(data.people[childId].kin[id], /family-accepted, provisional/);
+    }
+    assert.equal(data.people["68"].kin["gita-ludza"], "Likely wife · family-accepted, provisional");
+    assert.equal(data.people["gita-ludza"].kin["34"], undefined);
+    for (const id of ["37", "93", "137", "238", "239", "248"]) {
       assert.equal(await count('.sector[data-id="' + id + '"]'), 0);
     }
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "118", "142"]) {
