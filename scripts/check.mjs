@@ -810,7 +810,7 @@ try {
         [
           ["berel-faivish", "Probable father · family-accepted"],
           ["malka-turk", "Probable wife"],
-          ["rachel-jacobs-israel", "Probable daughter"],
+          ["rachel-jacobs-israel", "Probable daughter · family-accepted"],
         ],
       ],
       [
@@ -821,7 +821,17 @@ try {
           ["alexander-israel", "Son"],
         ],
       ],
-      ["malka-turk", [["rachmiel-turk", "Father · surname provisional"]]],
+      [
+        "malka-turk",
+        [
+          ["rachmiel-turk", "Father · surname provisional"],
+          ["chaya-shora-seda", "Mother · family-accepted, provisional"],
+        ],
+      ],
+      ["max-israel", [["abram-sroliovich", "Father · family-accepted, provisional"]]],
+      ["61", [["beyla-aronovich", "Possible same person · provisional"]]],
+      ["beyla-aronovich", [["berko-aronovich", "Father"]]],
+      ["berko-aronovich", [["tsalko-aronovich", "Father · surname inferred"]]],
       [
         "rachmiel-turk",
         [
@@ -990,6 +1000,12 @@ try {
       "elia-darbenai",
       "seda-candles",
       "bangor-goldstein",
+      "hyman-boston-witness",
+      "paterson-officers",
+      "iselin-order",
+      "vilnius-beyla-1858",
+      "gita-passport-list",
+      "plunge-elder-1700",
       "fannie-straight",
       "harris-households",
       "pauline-cohen",
