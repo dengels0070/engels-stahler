@@ -816,7 +816,7 @@ try {
       [
         "rachel-jacobs-israel",
         [
-          ["sarah-jacobs-smith", "Probable sister"],
+          ["sarah-jacobs-smith", "Sister · family-confirmed"],
           ["malka-turk", "Mother · provisional"],
           ["alexander-israel", "Son"],
         ],
@@ -828,6 +828,18 @@ try {
           ["chaya-shora-seda", "Mother · family-accepted, provisional"],
         ],
       ],
+      ["sarah-jacobs-smith", [["rachel-jacobs-israel", "Sister · family-confirmed"]]],
+      [
+        "shaya-dobrin",
+        [
+          ["motka-dobrin-younger", "Son · family-confirmed"],
+          ["basia-dobrin-elder", "Sister · family-confirmed"],
+          ["gilel-dobrin", "Brother · family-confirmed"],
+        ],
+      ],
+      ["motka-dobrin-younger", [["shaya-dobrin", "Father · family-confirmed"]]],
+      ["basia-dobrin-elder", [["shaya-dobrin", "Brother · family-confirmed"]]],
+      ["gilel-dobrin", [["shaya-dobrin", "Brother · family-confirmed"]]],
       ["max-israel", [["abram-sroliovich", "Father · family-accepted, provisional"]]],
       ["61", [["beyla-aronovich", "Possible same person · provisional"]]],
       ["beyla-aronovich", [["berko-aronovich", "Father"]]],
