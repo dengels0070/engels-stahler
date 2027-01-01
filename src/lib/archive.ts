@@ -61,6 +61,7 @@ export type View = (typeof views)[number];
 export const branches = ["All branches", "Engels", "Stahler"];
 export const mediaKeys = {
   "All artifacts": "all",
+  Portraits: "portraits",
   Photographs: "photographs",
   "With images": "images",
   "Photos & scans": "scans",
@@ -77,6 +78,8 @@ export function matches(r: Artifact, m: Media) {
       return true;
     case "With images":
       return !!r.img;
+    case "Portraits":
+      return r.id.startsWith("portrait-");
     case "Photographs":
       return isPhoto(r);
     case "Text only":

@@ -156,7 +156,7 @@ function Explorer({ db, build }: { db: Family; build: string }) {
   const mode = view === "Artifacts" ? index : everything;
   return (
     <FamilyContext value={{ db, select, show, share, explore, open: (r, list = db.records) => show({ items: list, index: list.indexOf(r) }) }}>
-      <main id="stage" data-view={view}>
+      <main id="stage" data-view={view} data-media={media}>
         {view === "Tree" && (
           <Tree key={reset + "-" + (focus?.id || "home") + (focus?.branch ? "-branch" : "")} focus={focus} chosen={chosen} close={() => update([])} />
         )}
@@ -180,6 +180,7 @@ function Explorer({ db, build }: { db: Family; build: string }) {
                 {images} with images
               </small>
               <button onClick={() => explore(chosen || "1")}>Explore branches</button>
+              <button onClick={() => navigate({ ...home, view: "Artifacts", media: "Portraits" })}>Portraits</button>
               <button onClick={() => navigate({ ...home, view: "Artifacts", media: "Photographs" })}>Family photographs</button>
               <button onClick={() => navigate({ ...home, view: "Artifacts", media: "With images" })}>Browse images</button>
               <button onClick={() => show("memoir")}>Rosalind’s manuscripts</button>

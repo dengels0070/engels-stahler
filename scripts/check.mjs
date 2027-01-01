@@ -1293,6 +1293,30 @@ try {
     await goto("#person:5");
     await loc("#panel h1").waitFor();
     assert.equal(await loc("#panel h1").textContent(), data.people[5].name);
+    await click(".profile button .portrait");
+    await loc(".viewer h2").waitFor();
+    assert.equal(await loc(".viewer .light img").getAttribute("src"), data.people[5].img);
+    assert.equal(await loc(".viewer article a").first().getAttribute("href"), data.records.find((r) => r.id === "portrait-5").url);
+    await button("Close", ".viewer");
+    await goto("#person:11");
+    await loc(".profile").getByText("Probable portrait").waitFor();
+    await button("Close", "#panel");
+    await button("Family Tree");
+    await button("Portraits");
+    assert.equal(
+      await loc(".gallery .artifact > span:last-child")
+        .first()
+        .evaluate((label) => getComputedStyle(label).opacity),
+      "1",
+    );
+    const portraits = data.records.filter((r) => r.id.startsWith("portrait-"));
+    assert.deepEqual(
+      await loc(".gallery .artifact img").evaluateAll((imgs) => imgs.map((img) => img.getAttribute("src"))),
+      portraits.map((r) => r.thumb),
+    );
+    for (const [id, p] of Object.entries(data.people)) {
+      if (p.img) assert.equal(portraits.find((r) => r.id === "portrait-" + id)?.img, p.img);
+    }
     await goto("#record:" + data.records[4].id);
     await loc(".viewer h2").waitFor();
     assert.equal(await loc(".viewer h2").textContent(), data.records[4].title);

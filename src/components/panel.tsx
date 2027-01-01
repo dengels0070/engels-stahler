@@ -90,6 +90,7 @@ function Profile({
   const records = db.records.filter((r) => r.ids.includes(id)),
     events = db.events.filter((e) => e.ids.includes(id));
   const images = records.filter((r) => r.img).toSorted((a, b) => Number(b.id === p.featured) - Number(a.id === p.featured));
+  const portrait = db.byId.get(`portrait-${id}`);
   const { siblings, others } = relatives(db, id);
   const sourceLinks = (links: [string, string][]) =>
     links.map(([key, title]) => (
@@ -129,9 +130,20 @@ function Profile({
   return (
     <>
       <div className="profile">
-        <Portrait id={id} />
+        {portrait ? (
+          <button
+            className="shrink-0 rounded-full"
+            aria-label={`View portrait of ${p.name}`}
+            onClick={() => open(portrait, [portrait, ...images.filter((r) => r !== portrait)])}
+          >
+            <Portrait id={id} />
+          </button>
+        ) : (
+          <Portrait id={id} />
+        )}
         <div>
           <h1>{p.name}</h1>
+          {portrait && portrait.type !== "Portrait" && <small className="block italic">{portrait.type}</small>}
           <small>
             {id === "1" ? "Starting person" : relation}
             {p.uncertain && !/probable|possible|proposed|provisional/i.test(relation) && " · Unconfirmed link"}

@@ -331,6 +331,9 @@
 #stage .gallery .artifact {
   text-wrap: balance;
 }
+#stage[data-media="Portraits"] .gallery .artifact > span:last-child {
+  opacity: 1;
+}
 #stage .gallery .paper {
   width: min(100%, 220px);
   max-height: 100%;
