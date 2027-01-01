@@ -255,7 +255,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
           options={
             <>
               <small>
-                {db.levels(true)} supported generations
+                {db.levels(true)} generations including provisional links
                 <br />
                 Counting Danny as generation one
                 <br />

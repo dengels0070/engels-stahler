@@ -446,6 +446,11 @@ try {
     await button("Zoom to Moses Jacobs · parents");
     console.log(width, "clean chart, age sources, household and branch passed");
     for (const [child, parent, label] of [
+      ["isaac-provisional", "pawel-plunge", "Father · family-accepted, provisional"],
+      ["16", "33", "Mother · family-accepted, provisional"],
+      ["22", "44", "Father · family-accepted, provisional"],
+      ["44", "88", "Father · family-accepted, provisional"],
+      ["124", "248", "Father · family-accepted, provisional"],
       ["jakub-plunge-father", "isaac-provisional", "Father · family-confirmed"],
       ["mark-darbenai", "jakub-plunge-father", "Father · family-confirmed"],
       ["mark-darbenai", "seynia-plunge", "Mother · family-confirmed"],
@@ -1071,7 +1076,7 @@ try {
     assert.equal((await jakub.count()) + (await seynia.count()), 0);
     await button("Generations");
     await page
-      .getByText(/11 supported generations/)
+      .getByText(/12 generations including provisional links/)
       .first()
       .waitFor();
     await button("10 generations");
@@ -1081,6 +1086,11 @@ try {
     await button("Generations");
     await button("11 generations");
     await isaac.waitFor();
+    const pawel = loc('.sector:not(.uncertain)[data-id="pawel-plunge"]');
+    assert.equal(await pawel.count(), 0);
+    await button("Generations");
+    await button("12 generations");
+    await pawel.waitFor();
     await branch.waitFor();
     await button("Generations");
     await button("Hide proposed links");
@@ -1090,7 +1100,10 @@ try {
     assert.equal(await isaac.count(), 1);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 94);
+    assert.equal(await count(".sector"), 99);
+    assert.equal(data.people["pawel-plunge"].slot, 2048);
+    assert.deepEqual(await pawel.locator("text").allTextContents(), ["Paweł · Provisional"]);
+    assert.match(data.people["pawel-plunge"].kin["isaac-provisional"], /Son · family-accepted, provisional/);
     assert.equal(data.people["esther-ida-danzig"].slot, 39);
     for (const [id, name, qualification] of [
       ["18", "Harry Kitchenoff", "Family-confirmed"],
@@ -1117,7 +1130,30 @@ try {
       assert(text.includes(name) && text.includes(qualification), text);
       assert.doesNotMatch(text, /Khemko|Bruk/);
     }
-    for (const id of ["47", "80", "92", "94", "122", "123", "232", "234", "250", "251", "252", "253", "254", "255", "498", "502", "506", "510"]) {
+    for (const id of [
+      "33",
+      "44",
+      "88",
+      "248",
+      "47",
+      "80",
+      "92",
+      "94",
+      "122",
+      "123",
+      "232",
+      "234",
+      "250",
+      "251",
+      "252",
+      "253",
+      "254",
+      "255",
+      "498",
+      "502",
+      "506",
+      "510",
+    ]) {
       const parent = data.people[id];
       const childId = String(Math.floor(Number(id) / 2));
       const sector = loc('.sector[data-id="' + id + '"]');
@@ -1128,7 +1164,7 @@ try {
     }
     assert.equal(data.people["68"].kin["gita-ludza"], "Likely wife · family-accepted, provisional");
     assert.equal(data.people["gita-ludza"].kin["34"], undefined);
-    for (const id of ["37", "93", "137", "238", "239", "248"]) {
+    for (const id of ["37", "93", "137", "238", "239"]) {
       assert.equal(await count('.sector[data-id="' + id + '"]'), 0);
     }
     for (const key of ["32", "jacobsohn-father", "keersusky-mother", "movsha-darbenai", "mark-darbenai", "52", "54", "71", "117", "118", "142"]) {
