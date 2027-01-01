@@ -26,10 +26,9 @@ interface Entry {
   tentative: boolean;
   next: Entry[];
   lane?: number;
-  family?: string[];
 }
 export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; depth: number; only: boolean }) {
-  const { people: P, bySlot, slot, supported } = db;
+  const { people: P, bySlot, slot } = db;
   // Each alternative follows the recorded fathers. A lane is a drawing
   // coordinate only. Neither candidate occupies a numbered ancestor slot.
   function comparison(path: Family["sharhorod"][number], lane: number, level: number, color: string): Entry[] {
@@ -92,52 +91,6 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
       </g>,
     );
   }
-  function familyInset(siblings: string[], transform: string, group: boolean, compact: boolean, twoRows: boolean) {
-    if (!siblings.length) return null;
-    const columns = group ? siblings.length : Math.max(compact ? 4 : 3, Math.ceil(siblings.length / 2));
-    const gap = 156 / columns,
-      w = Math.min(gap - 4, 92),
-      h = compact ? 17 : 24;
-    return (
-      <g transform={transform}>
-        {siblings.map((key, j) => {
-          const sibling = P[key],
-            row = Math.floor(j / columns),
-            count = Math.min(columns, siblings.length - row * columns);
-          const x = ((j % columns) - (count - 1) / 2) * gap,
-            y = group ? 14 : compact ? 11 + row * 21 : twoRows ? 21 + row * 29 : 38;
-          const full = sibling.short === "Infant" ? sibling.name : sibling.short;
-          const parts = full.split(" ");
-          const first = parts.shift()!;
-          const rest = parts.join(" ");
-          const size = Math.min((h - 2) / 2, (w - 4) / (Math.max(first.length, rest.length) * 0.56));
-          return (
-            <g
-              key={key}
-              className={cn("fan-sibling", sibling.uncertain && "uncertain")}
-              transform={`translate(${x} ${y})`}
-              role="button"
-              tabIndex={0}
-              data-id={key}
-              aria-label={sibling.name + " · " + sibling.relation}
-            >
-              <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={5} />
-              {rest ? (
-                <text textAnchor="middle" fontSize={size} y={-size * 0.14}>
-                  {first}{" "}
-                  <tspan x="0" dy={size}>
-                    {rest}
-                  </tspan>
-                </text>
-              ) : (
-                label(first, Math.min(compact ? 11 : 13, (w - 3) / (first.length * 0.54)), compact ? 3.5 : 4)
-              )}
-            </g>
-          );
-        })}
-      </g>
-    );
-  }
   if (!fan) {
     let row = 0;
     const lines: ReactNode[] = [],
@@ -163,13 +116,11 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
           entry,
           <g transform={`translate(${x} ${y})`}>
             <rect x="-110" y="-32" width="220" height="64" rx="12" fill={color} fillOpacity=".9" />
-            {label(name, Math.min(entry.family ? 18 : 21, 355 / name.length), entry.family ? -11 : subtitle ? 0 : 6)}
-            {subtitle && label(subtitle, 12, entry.family ? 3 : 18, subtitle === P[id].chartNote ? "sub tentative" : "sub")}
+            {label(name, Math.min(21, 355 / name.length), subtitle ? 0 : 6)}
+            {subtitle && label(subtitle, 12, 18, subtitle === P[id].chartNote ? "sub tentative" : "sub")}
           </g>,
         ),
       );
-      if (entry.family)
-        cards.push(<g key={id + "-family-" + entry.lane}>{familyInset(entry.family, `translate(${x} ${y + 5})`, true, true, false)}</g>);
       return y;
     }
     card(root);
@@ -182,7 +133,7 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
     );
   }
   function wedge(entry: Entry): ReactNode {
-    const { level, color, id, name, subtitle, lane, family } = entry,
+    const { level, color, id, name, subtitle, lane } = entry,
       p = P[id];
     // At generation eleven a single slot is only six units wide. A lone parent
     // can use both halves of the child's arc without overlapping another entry.
@@ -200,24 +151,18 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
     const [ex, ey] = point(mid, R);
     addExpander(id, ex, ey);
     const showFace = p.img && !(only && p.supportedName);
-    const siblings = (family || p.fanFamily || p.fanSiblings || []).filter((s) => !only || supported(s));
-    const group = siblings.length > 0 && !!(family || p.fanFamily);
-    const compact = level >= 5 && siblings.length > 0,
-      twoRows = siblings.length > 3;
-    const stacked = showFace && level === 4 && !twoRows;
-    const tangent = stacked || (level <= 3 && rad(b - a) * center > 180);
+    // Keep the text upright near the sides of the fan. A portrait gets its own
+    // row above the name, including in the narrower outer rings.
+    const tangent = level <= 2 || (level === 3 && Math.abs(mid) < 60) || (showFace && level === 4 && Math.abs(mid) < 45);
     const angle = tangent ? mid : mid + (mid < 0 ? 90 : -90);
-    const face = showFace ? (compact ? 28 : tangent ? 62 : twoRows ? 32 : 40) : 0;
-    const width = tangent ? center * rad(b - a) * 0.82 : 150 - (face ? face + 5 : 0);
+    const width = tangent ? center * rad(b - a) * 0.82 : 144;
     const height = tangent ? 130 : 2 * (r + 14) * Math.sin(rad(b - a) / 2);
-    const size = Math.min(
-      compact ? 15 : 40,
-      [0, 37, 31, 25, 21, 19, 18, 17][level] || 16,
-      width / ((stacked ? Math.max(...name.split(" ").map((w) => w.length)) : name.length) * 0.53),
-      height / (subtitle ? 2.15 : 1.22),
-    );
-    const small = subtitle ? Math.min(15, size * 0.75, width / (subtitle.length * 0.55)) : 0;
+    const face = showFace ? Math.max(0, Math.min(62, height - 60)) : 0;
     const split = name.lastIndexOf(" ");
+    const stacked = face > 0 && level === 4 && split > 0;
+    const longest = stacked ? Math.max(split, name.length - split - 1) : name.length;
+    const size = Math.min([0, 37, 31, 25, 21, 19, 18, 17][level] || 16, width / (longest * 0.53), height / (subtitle ? 2.15 : 1.22));
+    const small = subtitle ? Math.min(15, size * 0.75, width / (subtitle.length * 0.55)) : 0;
     // Keep short labels readable in the narrow outermost wedges.
     const inline = height < 22 && (subtitle === "Provisional" || subtitle === "Family-confirmed") && name.length <= 6;
     const narrow = inline && height < 14;
@@ -229,8 +174,6 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
           · {subtitle}
         </tspan>
       </text>
-    ) : group ? (
-      label(name, Math.min(16, 264 / name.length), family ? -12 : -9)
     ) : stacked ? (
       <>
         {label(name.slice(0, split), size, -13)}
@@ -239,22 +182,9 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
     ) : (
       label(name, size, subtitle ? 0 : size * 0.32)
     );
-    const caption = group
-      ? label(family ? subtitle : p.fanFamilyLabel, family ? 11 : 10, family ? 1 : 2, "sub")
-      : !inline && subtitle && label(subtitle, small, stacked ? 24 : small * 1.16, subtitle === p.chartNote ? "sub tentative" : "sub");
-    const move = group
-      ? "0 0"
-      : compact
-        ? (face ? face + 5 : 0) / 2 + " -27"
-        : twoRows
-          ? (face ? face + 5 : 0) / 2 + " -36"
-          : siblings.length
-            ? "0 -26"
-            : face
-              ? tangent
-                ? "0 31"
-                : (face + 5) / 2 + " 0"
-              : "0 0";
+    const caption = !inline && subtitle && label(subtitle, small, stacked ? 26 : small * 1.16, subtitle === p.chartNote ? "sub tentative" : "sub");
+    const photoY = stacked ? -34 : subtitle ? -26 : -20;
+    const textY = face > 0 ? photoY + face / 2 + (stacked ? 41 : subtitle ? size + 8 : size * 0.64 + 8) : 0;
     const transform = `translate(${cx} ${cy}) rotate(${angle})`;
     return (
       <g key={id}>
@@ -268,7 +198,7 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
                   <clipPath id={"face-" + id}>
                     <circle r={face / 2} />
                   </clipPath>
-                  <g transform={`translate(${tangent ? 0 : -76 + face / 2} ${compact ? -26 : tangent || twoRows ? -37 : 0}) rotate(${-angle})`}>
+                  <g transform={`translate(0 ${photoY}) rotate(${-angle})`}>
                     <image
                       x={-face / 2}
                       y={-face / 2}
@@ -282,13 +212,10 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
                   </g>
                 </>
               )}
-              <g transform={"translate(" + move + ")"}>
+              <g transform={`translate(0 ${textY})`}>
                 {lines}
                 {caption}
               </g>
-              {siblings.length > 0 &&
-                !group &&
-                label(p.insetLabel || (siblings.length > 1 ? "Siblings" : "Sibling"), compact ? 10 : 12, compact ? -4 : twoRows ? 1 : 15, "sub")}
             </g>
             {level <= 5 && (
               <g transform={transform} aria-hidden="true" className={level <= 2 ? "fan-anchor" : "fan-name"}>
@@ -303,7 +230,6 @@ export function Chart({ db, fan, depth, only }: { db: Family; fan: boolean; dept
             )}
           </>,
         )}
-        {familyInset(siblings, transform, group, compact, twoRows)}
         {entry.next.map(wedge)}
       </g>
     );

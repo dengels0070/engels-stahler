@@ -157,7 +157,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
         const node = (e.target as Element).closest<SVGGElement>("[data-id], [data-branch]");
         const hovered = node?.dataset;
         const id = hovered?.branch || hovered?.id;
-        if (!id || e.buttons || e.pointerType !== "mouse") {
+        if (!node || !id || e.buttons || e.pointerType !== "mouse") {
           tooltip.hidden = true;
           return;
         }
@@ -173,7 +173,12 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
           .join(" · ");
         tooltip.hidden = false;
         tooltip.style.left = Math.max(5, Math.min(innerWidth - tooltip.offsetWidth - 8, e.clientX - tooltip.offsetWidth / 2)) + "px";
-        tooltip.style.top = Math.max(5, e.clientY - tooltip.offsetHeight - 12) + "px";
+        // Keep the hover card clear of the portrait even when pointing at the name.
+        const image = node.querySelector("image");
+        const photo = image && getComputedStyle(image).visibility === "visible" ? image.getBoundingClientRect() : undefined;
+        const above = Math.min(e.clientY, photo?.top ?? e.clientY) - tooltip.offsetHeight - 12;
+        const below = Math.max(e.clientY, photo?.bottom ?? e.clientY) + 12;
+        tooltip.style.top = (above < 5 && below + tooltip.offsetHeight < innerHeight ? below : Math.max(5, above)) + "px";
       },
       opts,
     );

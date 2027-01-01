@@ -262,9 +262,9 @@ function About() {
           Relatives beyond a proposed link depend on that link too.
         </p>
         <p>
-          Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Small names inside a wedge open siblings
-          or other relatives. Choose Family in a profile to see relatives. A question mark beside a sibling’s name means the link is uncertain. Drag
-          to move, scroll or pinch to zoom, and choose a name for the family record.
+          Start at Danny and follow each branch outward. Each ring shows one generation of direct ancestors. Open a profile and choose Family to see
+          siblings and other relatives, or use the plus sign to explore a branch. A question mark beside a sibling’s name means the link is uncertain.
+          Drag to move, scroll or pinch to zoom, and choose a name for the family record.
         </p>
         <p>
           Of the {db.records.length} artifacts, {db.records.filter((r) => r.img).length} include a photo, scan, source excerpt or related record.

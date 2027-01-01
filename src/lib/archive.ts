@@ -20,10 +20,6 @@ export interface Person {
   featured?: string;
   chartNote?: string;
   supportedName?: string;
-  fanFamily?: string[];
-  fanSiblings?: string[];
-  insetLabel?: string;
-  fanFamilyLabel?: string;
 }
 export interface Artifact {
   id: string;
@@ -48,7 +44,7 @@ export interface Artifact {
   references?: [string, string][];
 }
 export interface Archive {
-  sharhorod: { id: string; name?: string; subtitle: string; family?: string[] }[][];
+  sharhorod: { id: string; name?: string; subtitle: string }[][];
   people: Record<string, Person>;
   records: Artifact[];
   places: Record<string, [string, number, number, string]>;

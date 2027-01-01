@@ -26,7 +26,7 @@ function relatives(db: Family, id: string) {
   for (const [key, rel] of Object.entries(p.kin)) kin.set(key, rel);
   const siblings: [string, string][] = [],
     others: [string, string][] = [];
-  for (const pair of kin) (/\b(brother|sister|sibling)$/i.test(pair[1]) ? siblings : others).push(pair);
+  for (const pair of kin) (/\b(brother|sister|sibling)(?:$| · )/i.test(pair[1]) ? siblings : others).push(pair);
   return { siblings, others };
 }
 function Strip({ images }: { images: Artifact[] }) {
@@ -115,9 +115,10 @@ function Profile({
     </button>
   ) : null;
   const anchor = db.anchor(id);
-  const inset = [...(db.people[anchor].fanFamily || []), ...(db.people[anchor].fanSiblings || [])].includes(id);
-  const chartId = inset || id.startsWith("sh-") ? id : anchor;
-  const preview = siblings.slice(0, 2).map(([key, rel]) => db.people[key].short.split(" ")[0] + (/^(brother|sister|sibling)$/i.test(rel) ? "" : "?"));
+  const chartId = db.sharhorod.some((path) => path.some((entry) => entry.id === id)) ? id : anchor;
+  const preview = siblings
+    .slice(0, 2)
+    .map(([key, rel]) => db.people[key].short.split(" ")[0] + (/^(brother|sister|sibling)(?: · family-confirmed)?$/i.test(rel) ? "" : "?"));
   if (siblings.length > 2) preview.push("+" + (siblings.length - 2));
   const list = records.length ? (
     <>

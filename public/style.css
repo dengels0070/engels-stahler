@@ -63,25 +63,18 @@ dialog{border:0;padding:0;color:var(--ink);background:#fffefa;border-radius:24px
 .essay .family-photos figure{margin:0;min-width:0}
 .essay .family-photos img{width:100%;height:auto}
 
-.fan-sibling{cursor:pointer}
-.fan-sibling rect{fill:#fffcf68c;stroke:#847968;stroke-width:1}
-.fan-sibling text{font-family:var(--serif);fill:var(--ink);pointer-events:none}
-.fan-sibling.uncertain rect{stroke:#776e5f;stroke-width:1.65;stroke-dasharray:.1 4;stroke-linecap:round}
-.fan-sibling:is(:focus-visible,.chosen) rect{fill:white;stroke:#345442;stroke-width:2.4}
-@media(hover:hover) and (pointer:fine){.fan-sibling:hover rect{fill:white;stroke:#345442;stroke-width:2.4}}
-
 /* Keep the paths and their hit areas fixed as the labels change with zoom. */
-.fan-anchor,.fan-name,.simplified :is(.fan-detail,.fan-sibling,.branch-plus,.fan-home .sub){visibility:hidden}
+.fan-anchor,.fan-name,.simplified :is(.fan-detail,.branch-plus,.fan-home .sub){visibility:hidden}
 .simplified .fan-anchor,.simplified:not(.overview) .fan-name{visibility:visible}
 .fan-anchor,.fan-name,.fan-home{pointer-events:none}
 .simplified .fan-home text{font-size:clamp(32px,.58em,44px)}
 .overview .sector.uncertain path{stroke:#776e5fbd;stroke-width:3;stroke-dasharray:.1 10}
 .mini .sector.uncertain path{stroke-width:5;stroke-dasharray:.1 15}
 @media(prefers-reduced-motion:no-preference){
- .fade-labels :is(.fan-anchor,.fan-name,.fan-detail,.fan-sibling,.branch-plus){transition:opacity 140ms ease,visibility 140ms}
- .fan-anchor,.fan-name,.simplified :is(.fan-detail,.fan-sibling,.branch-plus){opacity:0}
+ .fade-labels :is(.fan-anchor,.fan-name,.fan-detail,.branch-plus){transition:opacity 140ms ease,visibility 140ms}
+ .fan-anchor,.fan-name,.simplified :is(.fan-detail,.branch-plus){opacity:0}
  .simplified .fan-anchor,.simplified:not(.overview) .fan-name{opacity:1}
- .simplified :is(.fan-sibling,.branch-plus){pointer-events:none}
+ .simplified .branch-plus{pointer-events:none}
 }
 #tip:has(span:empty){border-radius:24px;padding:6px 11px;font-size:12px}
 #tip{line-height:1.4;text-align:center;max-width:min(90vw,340px);border-radius:13px}

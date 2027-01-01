@@ -80,13 +80,13 @@ try {
     const fanLabels = await visibleNames();
     assert.deepEqual(fanLabels.toSorted(), [data.people[1].short, ...[2, 3, 4, 5, 6, 7].map((id) => data.people[id].short.split(" ")[0])].toSorted());
     assert.equal(await count("#root image:visible"), 1);
-    assert.equal(await count(".fan-sibling:visible, .branch-plus:visible"), 0);
+    assert.equal(await count(".branch-plus:visible"), 0);
     console.log({
       width,
       people: Object.keys(data.people).length,
       artifacts: data.records.length,
       sectors: ids.length,
-      siblings: await count(".fan-sibling"),
+      portraits: await count(".sector image"),
       labels: fanLabels,
     });
     if (!process.argv[2]) await page.screenshot({ path: "/tmp/engels-next-" + width + ".png" });
@@ -94,10 +94,28 @@ try {
     const fit = await transform();
     for (let i = 0; i < 12 && !(await loc(".fan-name").first().isVisible()); i++) await page.keyboard.press("+");
     assert((await visibleNames()).includes(data.people[8].short));
-    assert.equal(await count(".fan-sibling:visible"), 0);
-    for (let i = 0; i < 4 && !(await loc(".fan-sibling").first().isVisible()); i++) await page.keyboard.press("+");
+    assert.equal(await count("#root [data-id]:not(.sector)"), 0);
+    for (let i = 0; i < 4 && !(await loc(".branch-plus").first().isVisible()); i++) await page.keyboard.press("+");
     assert((await visibleNames()).includes(data.people[4].dates));
-    assert(await loc(".fan-sibling").first().isVisible());
+    assert(await loc(".branch-plus").first().isVisible());
+    const photos = loc(".fan-detail image:visible");
+    assert.equal(await photos.count(), expected.filter((id) => id !== "1" && data.people[id].img).length);
+    // Compare in the rotated tile's coordinates. Screen-aligned rectangles
+    // would flag diagonal names even when they clear the circular portrait.
+    const overlaps = await photos.evaluateAll((images) =>
+      images.flatMap((image) => {
+        const tile = image.closest(".fan-detail");
+        const center = new DOMPoint().matrixTransform(tile.getCTM().inverse().multiply(image.getCTM()));
+        const bottom = center.y + image.height.baseVal.value / 2;
+        return [...tile.querySelectorAll("text")]
+          .filter((text) => {
+            const top = new DOMPoint(0, text.getBBox().y).matrixTransform(tile.getCTM().inverse().multiply(text.getCTM()));
+            return top.y < bottom + 4;
+          })
+          .map((text) => text.textContent);
+      }),
+    );
+    assert.deepEqual(overlaps, [], "Portraits need clear space above their labels");
     await button("Fit tree");
     assert.deepEqual(await visibleNames(), fanLabels);
     assert.equal(await transform(), fit);
@@ -963,27 +981,26 @@ try {
       assert.equal(await loc("article a").first().getAttribute("href"), record.url);
     }
     await goto("#person:34");
-    await button("Show in tree", "#panel");
-    const sora = loc('.fan-sibling:not(.uncertain)[data-id="sora-dobrin"]');
-    assert.equal(await sora.textContent(), "Sora Dobrin");
+    await click("#panel .sibling-link");
+    const sora = loc("#panel .row").filter({ hasText: "Sora Grinberg Dobrin" });
+    assert.match(await sora.textContent(), /Sister · family-confirmed/);
     await sora.click();
     await loc("#panel h1").filter({ hasText: "Sora Grinberg Dobrin" }).waitFor();
+    await button("Show Wulf in tree", "#panel");
+    await loc('.sector.chosen[data-id="34"]').waitFor();
     await goto("#person:8");
     await button("Show in tree", "#panel");
-    const siblings = ["louise-schenitz", "walter", "gilbert", "elinore"];
-    for (const id of siblings) {
-      const member = loc('.fan-sibling[data-id="' + id + '"]');
-      assert.equal(await member.textContent(), data.people[id].short);
-      const box = await member.boundingBox();
-      assert(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= page.viewportSize().height);
-    }
-    await page.screenshot({ path: "/tmp/engels-family-" + width + ".png" });
     const before = await transform();
     await click('[data-branch="8"]');
-    await branchRow("walter").waitFor();
+    for (const id of ["louise-schenitz", "walter", "gilbert", "elinore"]) {
+      assert.equal(await branchRow(id).locator("b").textContent(), data.people[id].name);
+    }
+    assert.equal(await branchRow("louise-schenitz").getAttribute("data-proposed"), "true");
     await button("Close branches");
     assert.equal(await transform(), before);
-    await click('.fan-sibling.uncertain[data-id="louise-schenitz"]');
+    await click('.sector[data-id="8"]');
+    await button("Family", "#panel");
+    await loc("#panel .row").filter({ hasText: "Louise Schenitz" }).click();
     await loc("#panel h1").filter({ hasText: "Louise Schenitz" }).waitFor();
     await button("Family", "#panel");
     const anna = loc("#panel .row").filter({ hasText: "Anna Schenitz" });
@@ -995,12 +1012,12 @@ try {
     await goto();
     await loc(".sector").first().waitFor();
     const branch = loc('.sector[data-id="sh-uncle"]');
-    const members = data.people["sh-moysha"].comparison.map(([id]) => id).toSorted();
+    const members = [...new Set(data.sharhorod.flat().map(({ id }) => id))].toSorted();
     async function verifyBranch(style, candidate) {
       await branch.waitFor();
       assert.equal(await count(".sh-frame, .sh-branch, .sh-zoom, .sh-hypothesis"), 0);
       assert.equal(await count('.sector.uncertain[data-id^="sh-"]'), 5);
-      assert.equal(await count('.fan-sibling[data-id^="sh-"]'), 7);
+      assert.equal(await count("#root [data-id]:not(.sector)"), 0);
       assert.equal(await count('.sector[data-id="sh-moysha"]'), 2);
       await button("Chart style");
       await button("Zoom to Sharhorod · provisional");
