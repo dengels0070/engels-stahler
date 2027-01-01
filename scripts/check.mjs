@@ -150,7 +150,15 @@ try {
     }
     assert.equal(data.people["vigder-berel"].birth, "c. 1842");
     assert.equal(data.people["vigder-berel"].uncertain, true);
-    assert.deepEqual(Object.keys(data.people["vigder-berel"].kin), ["berel-faivish"]);
+    assert.deepEqual(Object.keys(data.people["vigder-berel"].kin), [
+      "berel-faivish",
+      "malka-turk",
+      "sarah-jacobs-smith",
+      "barney-jacobs",
+      "nathan-h-jacobs",
+      "norman-jacobs",
+      "rachel-jacobs-israel",
+    ]);
     assert.equal(data.people["gitel-abram"].death, "1814");
     assert.match(data.people["wife-berel58"].name, /possibly Sona/);
     assert.equal(data.people["jakub-markus"].kin["judel-darbenai"], undefined);
@@ -797,7 +805,30 @@ try {
           ["vigder-berel", "Probable son · family-accepted"],
         ],
       ],
-      ["vigder-berel", [["berel-faivish", "Probable father · family-accepted"]]],
+      [
+        "vigder-berel",
+        [
+          ["berel-faivish", "Probable father · family-accepted"],
+          ["malka-turk", "Probable wife"],
+          ["rachel-jacobs-israel", "Probable daughter"],
+        ],
+      ],
+      [
+        "rachel-jacobs-israel",
+        [
+          ["sarah-jacobs-smith", "Probable sister"],
+          ["malka-turk", "Mother · provisional"],
+          ["alexander-israel", "Son"],
+        ],
+      ],
+      ["malka-turk", [["rachmiel-turk", "Father · surname provisional"]]],
+      [
+        "rachmiel-turk",
+        [
+          ["girsh-turk", "Father · provisional"],
+          ["chaya-shora-seda", "Wife in Seda · provisional"],
+        ],
+      ],
       [
         "ilya-volozh",
         [
@@ -956,6 +987,9 @@ try {
       "sholom-elder",
       "hirsz-feige",
       "vigder-fisherman",
+      "elia-darbenai",
+      "seda-candles",
+      "bangor-goldstein",
       "fannie-straight",
       "harris-households",
       "pauline-cohen",
