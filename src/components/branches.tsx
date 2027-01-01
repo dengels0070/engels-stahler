@@ -22,7 +22,7 @@ export function Branches({ start, close }: { start: string; close: () => void })
       })
     : [];
   useLayoutEffect(() => {
-    const trigger = document.querySelector<HTMLButtonElement>(".branch-launch");
+    const trigger = document.querySelector<HTMLButtonElement>("[data-action=home]");
     return () => trigger?.focus({ preventScroll: true });
   }, []);
   useLayoutEffect(() => {

@@ -45,15 +45,19 @@
     .fm-geo button { all:unset; box-sizing:border-box; cursor:pointer; font:inherit; text-align:center; color:inherit; -webkit-tap-highlight-color:transparent; }
     .fm-geo button:focus-visible { outline:2px solid #845c3e; outline-offset:2px; }
     .fm-geo .fm-pin { position:absolute; display:grid; place-items:center; width:44px; height:44px; transform:translate(-50%,-50%); border-radius:50% }
-    .fm-geo .fm-dot {display:grid; place-items:center; background:#3b5151; color:#fff; font-weight:500; font-size:12px; font-variant-numeric:tabular-nums; border:2px solid white; border-radius:50%; box-shadow:0 2px 8px #26373928; transition:background .16s, transform .16s; box-sizing:border-box}
+    .fm-geo .fm-dot {display:grid; place-items:center; background:#3b5151; color:#fff; font-weight:500; font-size:12px; font-variant-numeric:tabular-nums; border:2px solid white; border-radius:50%; box-shadow:0 2px 8px #26373928; box-sizing:border-box}
     .fm-geo .fm-name {position:absolute; white-space:nowrap; font-size:12px; font-weight:500; text-shadow:0 1px 2px #fff, 0 -1px 2px #fff, 1px 0 3px #fff, -1px 0 3px #fff, 0 0 7px #fff; padding:3px 1px; max-width:180px; overflow:hidden; text-overflow:ellipsis}
-    .fm-geo .fm-pin:is(:hover,:focus-visible,[aria-pressed=true]) {z-index:1}
-    .fm-geo .fm-pin:is(:hover,:focus-visible,[aria-pressed=true]) .fm-dot {background:#825d42; transform:scale(1.09)}
+    .fm-geo .fm-pin:is(:focus-visible,[aria-pressed=true]) {z-index:1}
+    .fm-geo .fm-pin:is(:focus-visible,[aria-pressed=true]) .fm-dot {background:#825d42}
+    @media(hover:hover) and (pointer:fine) {
+      .fm-geo .fm-pin:hover {z-index:1}
+      .fm-geo .fm-pin:hover .fm-dot {background:#825d42}
+      .fm-geo .fm-glass button:enabled:hover, .fm-geo .fm-choose button:hover {background:#40585812}
+    }
     .fm-geo .fm-tools {display:flex; gap:9px; position:absolute; bottom:calc(var(--pad,26px) + env(safe-area-inset-bottom)); right:var(--pad,26px); align-items:center}
     .fm-geo .fm-glass {background:rgba(255,255,255,.83); box-shadow:0 1px 3px #4140390c,0 5px 20px #4140390c; border-radius:32px; backdrop-filter: blur(12px); border:1px solid #ffffffba; display:flex; align-items:center}
-    .fm-geo .fm-glass button {display:grid; place-items:center; height:44px; width:44px; border-radius:24px; font:18px/1 system-ui,sans-serif;}
+    .fm-geo .fm-glass button {display:grid; place-items:center; height:40px; width:40px; border-radius:24px; font:18px/1 system-ui,sans-serif;}
     .fm-geo .fm-glass button:disabled {opacity:.3; cursor:default}
-    .fm-geo .fm-glass button:enabled:hover, .fm-geo .fm-choose button:hover {background:#40585812}
     .fm-geo .fm-percent {font-variant-numeric:tabular-nums; text-align:center; min-width:46px; font-size:12px}
     .fm-geo .fm-source {position:absolute; pointer-events:none; bottom:6px; left:50%; transform:translateX(-50%); color:#556866; font:10px/1.3 system-ui; white-space:nowrap; text-shadow:0 0 3px #fff}
     .fm-geo .fm-choose {position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#fffffff5; border:1px solid #eee; border-radius:18px; box-shadow:0 10px 30px #3b515122; width:min(280px,85%); max-height:50%; padding:10px; overflow:auto}
@@ -67,7 +71,7 @@
       .fm-geo .fm-tools {bottom:calc(78px + env(safe-area-inset-bottom))}
       .fm-geo .fm-source {display:none}
     }
-    @media(prefers-reduced-motion:reduce) { .fm-geo .fm-dot {transition:none} }
+
   `;
 
   window.mountMap = function mountMap(container, places, onSelect) {
@@ -154,8 +158,8 @@
           ctx.strokeStyle = color; ctx.lineWidth = width * pixel; ctx.stroke(path);
         }
         if (scale > 95) stroke(roads,'#e9e5dc',Math.min(1.6,0.7 + scale / 2600));
-        stroke(states,'#dedbd3',.75);
-        stroke(countries,'#cccac4',.85);
+        stroke(states,'#e6e4dc',.65);
+        stroke(countries,'#d9d7ce',.75);
         if (scale > 13) stroke(rivers,'#d2e1e4',Math.min(2.3,.75 + scale / 930));
         ctx.fillStyle = '#dce7e8';
         ctx.fill(lakes,'evenodd');
@@ -234,7 +238,7 @@
         }
         const representative = members.reduce((a,b)=>a.n>=b.n?a:b);
         const caption = representative.name.split(',')[0] + (members.length > 1 ? ' +' + (members.length-1) : '');
-        const diameter = n === 1 ? 16 : n<10 ? 29 : n<100 ? 33 : 42;
+        const diameter = n === 1 ? 14 : n<10 ? 26 : n<100 ? 31 : 38;
         button.style.left = x+'px'; button.style.top = y+'px';
         button.setAttribute('aria-pressed',String(members.some(p=>p.id===active)));
         const dot = button.firstChild, name = button.lastChild;

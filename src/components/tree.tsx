@@ -22,7 +22,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
     pct = useRef<HTMLButtonElement>(null),
     help = useRef<HTMLDivElement>(null),
     tip = useRef<HTMLDivElement>(null);
-  const actions = useRef<{ fit: () => void; zoom: (factor: number) => void; branch: (id: string) => void }>(null);
+  const actions = useRef<{ fit: () => void; zoom: (factor: number, fade: boolean) => void; branch: (id: string) => void }>(null);
   const activate = useEffectEvent((target: Element | null) => {
     const branch = target?.closest<SVGGElement>("[data-branch]")?.dataset.branch;
     if (branch) {
@@ -49,12 +49,17 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
     function viewport() {
       const top = innerWidth < 841 ? 78 : 88,
         bottom = innerWidth < 841 ? 150 : 93;
-      const w = innerWidth - (innerWidth < 600 ? 16 : 56),
-        h = Math.max(150, innerHeight - top - bottom);
       // Center the portrait when there is room on both sides of the fan.
       const centered = fan && innerWidth >= 841;
+      const w = centered ? innerWidth * 0.76 : innerWidth - (innerWidth < 600 ? 16 : 56),
+        h = Math.max(150, innerHeight - top - bottom);
       const width = centered ? 2 * Math.max(-box.x, box.x + box.width) : box.width;
-      return { cx: innerWidth / 2, cy: top + h / 2, fit: Math.min(w / width, h / box.height, 1.75), centered };
+      return {
+        cx: innerWidth / 2,
+        cy: top + h / 2,
+        fit: Math.min(w / width, (centered ? Math.min(h, innerHeight * 0.7) : h) / box.height, 1.75),
+        centered,
+      };
     }
     let v = viewport();
     // A requested branch can span the phone even when its scale is small.
@@ -68,8 +73,8 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
       g.classList.toggle("overview", simplified && z < Math.max(0.5, Math.min(0.75, v.fit * 1.05)));
       g.classList.toggle("mini", simplified && z < 0.2);
       // Only the six first names inherit this size. Cap it to keep them inside their wedges.
-      if (simplified) g.setAttribute("font-size", String(Math.min(80, Math.max(43, 10 / z))));
-      portrait?.setAttribute("transform", `scale(${Math.min(1.35, Math.max(1, 0.19 / z))})`);
+      if (simplified) g.setAttribute("font-size", String(Math.min(91, Math.max(43, 13 / z))));
+      portrait?.setAttribute("transform", `scale(${Math.min(1.45, Math.max(1, 0.21 / z))})`);
       pct.current!.textContent = Math.round(z * 100) + "%";
     }
     function fit() {
@@ -94,7 +99,7 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
       z = next;
       transform();
     }
-    actions.current = { fit, zoom, branch: (id) => frame({ id, branch: true }) };
+    actions.current = { fit, zoom: (factor, fade) => zoom(factor, v.cx, v.cy, fade), branch: (id) => frame({ id, branch: true }) };
     fit();
     help.current!.hidden = !(innerWidth < 600 && innerHeight > 580 && fan);
     if (focus) frame(focus);
@@ -354,11 +359,11 @@ export function Tree({ focus, chosen, close }: { focus?: Focus; chosen?: string;
           <ChevronDown className="icon" />
         </Menu>
         <div className="glass">
-          <Button variant="round" aria-label="Zoom out" onClick={() => actions.current?.zoom(0.8)}>
+          <Button variant="round" aria-label="Zoom out" onClick={(e) => actions.current?.zoom(0.8, e.detail > 0)}>
             <Minus className="icon" />
           </Button>
           <button ref={pct} id="pct" aria-label="Reset tree zoom" title="Fit tree" onClick={() => actions.current?.fit()} />
-          <Button variant="round" aria-label="Zoom in" onClick={() => actions.current?.zoom(1.25)}>
+          <Button variant="round" aria-label="Zoom in" onClick={(e) => actions.current?.zoom(1.25, e.detail > 0)}>
             <Plus className="icon" />
           </Button>
         </div>

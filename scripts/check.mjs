@@ -101,7 +101,11 @@ try {
     await button("Fit tree");
     assert.deepEqual(await visibleNames(), fanLabels);
     assert.equal(await transform(), fit);
-    await click(".branch-launch");
+    await button("Family Tree");
+    await page.keyboard.press("Escape");
+    assert(await loc('[data-action="home"]').evaluate((button) => button === document.activeElement));
+    await button("Family Tree");
+    await button("Explore branches");
     const branchRow = (id) => loc(`#branches [data-person="${id}"]`);
     await button("Expand all", "#branches");
     const all = await loc("#branches [data-person]").evaluateAll((rows) =>
@@ -1158,6 +1162,14 @@ try {
     await click('.sector[data-id="1"] circle');
     await loc("#panel h1").waitFor();
     assert.equal(await loc("#panel h1").textContent(), data.people[1].name);
+    await button("Close", "#panel");
+    await click('.sector[data-id="2"]');
+    await loc("#panel").evaluate((el) => (el.scrollTop = el.scrollHeight));
+    await loc("#panel .panel-title").waitFor();
+    await loc("#panel").evaluate((el) => (el.scrollTop = 0));
+    await loc("#panel .panel-title").waitFor({ state: "hidden" });
+    await button("Close", "#panel");
+    await click('.sector[data-id="1"] circle');
     await button("Family", "#panel");
     await click("#panel .row");
     await button("Back", "#panel");
@@ -1172,11 +1184,13 @@ try {
     await button("Artifacts", "nav");
     await loc(".artifact").first().waitFor();
     assert.equal(await count(".artifact"), data.records.length);
-    await button("Filter artifacts");
+    await button("Filters");
     await click('#popup button:has-text("Photographs")');
-    await button("Filter branches");
+    await button("Filters");
     await click('#popup button:has-text("Stahler")');
+    assert.equal(await loc(".filters span").textContent(), "Photographs · Stahler");
     await button("Index");
+    assert.equal(await count("footer #controls:visible"), 0);
     await page.evaluate(() => {
       Object.defineProperty(navigator, "clipboard", {
         configurable: true,
@@ -1199,6 +1213,11 @@ try {
     await click(".index .row");
     await loc(".viewer").waitFor();
     assert.match(await loc(".vtools small").textContent(), new RegExp("/ " + n + "$"));
+    await button("Toggle details", ".viewer");
+    assert(await loc(".viewer article").isHidden());
+    assert(await loc('.viewer [aria-label="Share artifact"]').isVisible());
+    await button("Toggle details", ".viewer");
+    assert(await loc(".viewer article").isVisible());
     await button("Zoom in", ".viewer");
     assert.equal(await loc("#vpct").textContent(), "140%");
     await page.keyboard.press("ArrowRight");

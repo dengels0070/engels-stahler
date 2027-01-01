@@ -133,7 +133,14 @@ export function Summary({ titles }: { titles: string[] }) {
       <article className="essay" dangerouslySetInnerHTML={{ __html: db.essay }} />
       <div className="chapters" aria-label="Chapters">
         {titles.map((title, i) => (
-          <button key={i} className={i === current ? "active" : ""} aria-label={title} title={title} onClick={() => chapter(i)} />
+          <button
+            key={i}
+            className={i === current ? "active" : ""}
+            aria-label={title}
+            title={title}
+            aria-current={i === current ? "location" : undefined}
+            onClick={(e) => chapter(i, e.detail > 0)}
+          />
         ))}
       </div>
     </>

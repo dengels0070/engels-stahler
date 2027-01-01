@@ -1,4 +1,4 @@
-import { BookOpen, ChevronLeft, ChevronRight, Minus, Plus, Search, X } from "lucide-react";
+import { Info, Share, ChevronLeft, ChevronRight, Minus, Plus, Search, X } from "lucide-react";
 import { useRef, useState, useLayoutEffect, useEffect, type ReactNode } from "react";
 
 import { meta } from "@/lib/archive";
@@ -38,7 +38,7 @@ function SearchArchive() {
         <input
           id="q"
           type="search"
-          placeholder="People, places and artifacts"
+          placeholder="People, places, artifacts"
           aria-label="Search archive"
           value={query}
           onChange={(e) => set(e.target.value)}
@@ -123,9 +123,17 @@ function Viewer({ items, index }: { items: Artifact[]; index: number }) {
           <small>
             {String(index + 1).padStart(4, "0")} / {items.length}
           </small>
-          <div>
-            <Button variant="round" aria-label="Toggle details" onClick={(e) => e.currentTarget.closest("dialog")?.classList.toggle("full")}>
-              <BookOpen className="icon" />
+          <div className="viewer-actions">
+            <Button variant="round" aria-label="Share artifact" title="Share artifact" onClick={share}>
+              <Share className="icon" />
+            </Button>
+            <Button
+              variant="round"
+              aria-label="Toggle details"
+              title="Toggle details"
+              onClick={(e) => e.currentTarget.closest("dialog")?.classList.toggle("full")}
+            >
+              <Info className="icon" />
             </Button>
             <Close />
           </div>
@@ -158,9 +166,6 @@ function Viewer({ items, index }: { items: Artifact[]; index: number }) {
         </div>
       </div>
       <article>
-        <button className="artifact-share" onClick={share}>
-          Share artifact
-        </button>
         <small>{meta(r)}</small>
         <h2>{r.title}</h2>
         {r.imageCaption && (

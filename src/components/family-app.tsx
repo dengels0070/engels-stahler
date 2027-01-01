@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Network, Search, Share, Layers, Download, Minus, Plus } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, Search, Share, List, Download, Minus, Plus } from "lucide-react";
 import { useEffect, useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { branches, formats, indexArchive, matches, views, type Family } from "@/lib/archive";
@@ -69,6 +69,8 @@ function Explorer({ db, build }: { db: Family; build: string }) {
   useEffect(() => {
     const controller = new AbortController(),
       opts = { signal: controller.signal };
+    window.addEventListener("pointerdown", () => document.body.setAttribute("data-pointer", ""), { ...opts, capture: true });
+    window.addEventListener("keydown", () => document.body.removeAttribute("data-pointer"), { ...opts, capture: true });
     window.addEventListener(
       "hashchange",
       () => {
@@ -150,6 +152,7 @@ function Explorer({ db, build }: { db: Family; build: string }) {
   }
   const status = copied && <output id="toast">Link copied</output>;
   const modes = view === "Artifacts" ? ["Gallery", "Index"] : view === "Timeline" ? ["Stories", "All events"] : [];
+  const filters = [view === "Artifacts" && media !== home.media && media, branch !== home.branch && branch].filter(Boolean).join(" · ");
   const mode = view === "Artifacts" ? index : everything;
   return (
     <FamilyContext value={{ db, select, show, share, explore, open: (r, list = db.records) => show({ items: list, index: list.indexOf(r) }) }}>
@@ -176,6 +179,7 @@ function Explorer({ db, build }: { db: Family; build: string }) {
                 <br />
                 {images} with images
               </small>
+              <button onClick={() => explore(chosen || "1")}>Explore branches</button>
               <button onClick={() => navigate({ ...home, view: "Artifacts", media: "Photographs" })}>Family photographs</button>
               <button onClick={() => navigate({ ...home, view: "Artifacts", media: "With images" })}>Browse images</button>
               <button onClick={() => show("memoir")}>Rosalind’s manuscripts</button>
@@ -194,103 +198,112 @@ function Explorer({ db, build }: { db: Family; build: string }) {
         >
           Family Tree <ChevronDown className="icon" />
         </Menu>
-        <div className="group" id="modes">
-          {modes.map((m, i) => (
-            <button
-              key={m}
-              className={mode === !!i ? "active" : ""}
-              onClick={() => navigate({ ...route, ...(view === "Artifacts" ? { index: !!i } : { everything: !!i }) })}
+        {modes.length > 0 && (
+          <div id="modes">
+            <div className="group">
+              {modes.map((m, i) => (
+                <button
+                  key={m}
+                  aria-pressed={mode === !!i}
+                  className={mode === !!i ? "active" : ""}
+                  onClick={() => navigate({ ...route, ...(view === "Artifacts" ? { index: !!i } : { everything: !!i }) })}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            <Menu
+              action="filter"
+              label="Filters"
+              className="filters"
+              options={
+                <>
+                  {view === "Artifacts" && (
+                    <>
+                      <small>Artifacts</small>
+                      {formats
+                        .filter((f) => db.records.some((r) => matches(r, f)))
+                        .map((f) => (
+                          <button
+                            key={f}
+                            aria-current={media === f}
+                            className={media === f ? "active" : ""}
+                            onClick={() => navigate({ ...route, media: f })}
+                          >
+                            {f}
+                            <span>{db.records.filter((r) => db.visible(r, branch) && matches(r, f)).length}</span>
+                          </button>
+                        ))}
+                    </>
+                  )}
+                  <small>Branches</small>
+                  {branches.map((b) => (
+                    <button
+                      key={b}
+                      aria-current={branch === b}
+                      className={branch === b ? "active" : ""}
+                      onClick={() => navigate({ ...route, branch: b })}
+                    >
+                      {b}
+                      <span>
+                        {view === "Artifacts"
+                          ? db.records.filter((r) => db.visible(r, b) && matches(r, media)).length
+                          : db.events.filter((e) => db.visible(e, b) && (everything || e.story)).length}
+                      </span>
+                    </button>
+                  ))}
+                </>
+              }
             >
-              {m}
-            </button>
-          ))}
-        </div>
+              <SlidersHorizontal className="icon" />
+              {filters && <span>{filters}</span>}
+            </Menu>
+          </div>
+        )}
         <div className="tools">
-          {view === "Tree" && (
-            <Button
-              variant="glass"
-              className="branch-launch"
-              aria-label="Explore branches"
-              title="Explore branches"
-              onClick={() => explore(chosen || "1")}
+          {view === "Summary" && (
+            <Menu
+              action="contents"
+              label="Chapters"
+              options={titles.map((t, i) => (
+                <button key={i} onClick={(e) => chapter(i, e.detail > 0)}>
+                  {i + 1}. {t}
+                </button>
+              ))}
             >
-              <Network className="icon" />
-              <span>Branches</span>
-            </Button>
+              <List className="icon" />
+              <span>Chapters</span>
+            </Menu>
           )}
-          <Button variant="glass" aria-label="Search" onClick={() => show("search")}>
+          <Button variant="glass" aria-label="Search" title="Search" onClick={() => show("search")}>
             <Search className="icon" />
             <span>Search</span>
             <kbd>⌘ K</kbd>
           </Button>
-          <Button variant="tool" aria-label="Share this view" onClick={share}>
+          <Button variant="tool" aria-label="Share this view" title="Share this view" onClick={share}>
             <Share className="icon" />
           </Button>
         </div>
       </header>
       <footer>
-        <nav className="glass">
+        <nav className="glass" aria-label="Family archive">
           {views.map((v) => (
-            <button key={v} className={v === view ? "active" : ""} onClick={() => navigate({ ...route, view: v })}>
+            <button
+              key={v}
+              aria-current={v === view ? "page" : undefined}
+              className={v === view ? "active" : ""}
+              onClick={() => navigate({ ...route, view: v })}
+            >
               {v}
             </button>
           ))}
         </nav>
-        {view !== "Tree" && (
+        {(view === "Summary" || (view === "Artifacts" && !index)) && (
           <div id="controls">
             {view === "Summary" && (
-              <>
-                <Menu
-                  action="contents"
-                  label="Chapters"
-                  options={titles.map((t, i) => (
-                    <button key={i} onClick={() => chapter(i)}>
-                      {i + 1}. {t}
-                    </button>
-                  ))}
-                >
-                  <Layers className="icon" /> Chapters <ChevronDown className="icon" />
-                </Menu>
-                <Button variant="glass" onClick={download}>
-                  <Download className="icon" /> Download
-                </Button>
-              </>
-            )}
-            {view === "Artifacts" && (
-              <Menu
-                action="media"
-                label="Filter artifacts"
-                options={formats
-                  .filter((f) => db.records.some((r) => matches(r, f)))
-                  .map((f) => (
-                    <button key={f} className={media === f ? "active" : ""} onClick={() => navigate({ ...route, media: f })}>
-                      {f}
-                      <span>{db.records.filter((r) => db.visible(r, branch) && matches(r, f)).length}</span>
-                    </button>
-                  ))}
-              >
-                {media} · {items.length}
-                <ChevronDown className="icon" />
-              </Menu>
-            )}
-            {modes.length > 0 && (
-              <Menu
-                action="filter"
-                label="Filter branches"
-                options={branches.map((b) => (
-                  <button key={b} className={branch === b ? "active" : ""} onClick={() => navigate({ ...route, branch: b })}>
-                    {b}
-                    <span>
-                      {view === "Artifacts"
-                        ? db.records.filter((r) => db.visible(r, b) && matches(r, media)).length
-                        : db.events.filter((e) => db.visible(e, b) && (everything || e.story)).length}
-                    </span>
-                  </button>
-                ))}
-              >
-                {branch}
-                <ChevronDown className="icon" />
-              </Menu>
+              <Button variant="glass" onClick={download}>
+                <Download className="icon" /> Download
+              </Button>
             )}
             {view === "Artifacts" && !index && (
               <div className="glass gzoom">

@@ -26,6 +26,7 @@ export function Menu({
       below = b.top < innerHeight / 2;
     box.style.maxHeight = Math.max(0, (below ? innerHeight - b.bottom : b.top) - 18) + "px";
     box.style.left = Math.max(8, Math.min(innerWidth - box.offsetWidth - 8, b.left)) + "px";
+    box.style.transformOrigin = Math.min(box.offsetWidth, b.left + b.width / 2 - box.offsetLeft) + "px " + (below ? "top" : "bottom");
     box.style.top = (below ? b.bottom + 9 : b.top - box.offsetHeight - 9) + "px";
     for (const item of box.querySelectorAll("button")) item.setAttribute("role", "menuitem");
     (box.querySelector<HTMLButtonElement>("button.active") ?? box.querySelector("button"))?.focus();

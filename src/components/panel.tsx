@@ -1,4 +1,4 @@
-import { Network, ArrowLeft, ChevronRight, ChartPie, X } from "lucide-react";
+import { Share, Network, ArrowLeft, ChevronRight, ChartPie, X } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 
 import { isPhoto, type Artifact, type Family } from "@/lib/archive";
@@ -45,7 +45,7 @@ function count(items: Artifact[]) {
   return items.length + " total · " + items.filter((r) => r.img).length + " with images";
 }
 function Place({ id }: { id: string }) {
-  const { db, share } = useFamily(),
+  const { db } = useFamily(),
     ids = db.related(id),
     records = db.records.filter((r) => r.place === id || r.also?.includes(id));
   const images = records.filter((r) => r.img).toSorted((a, b) => Number(isPhoto(b)) - Number(isPhoto(a)));
@@ -57,9 +57,6 @@ function Place({ id }: { id: string }) {
       </p>
       <Strip images={images} />
       <p className="bodycopy">{db.places[id][3]}</p>
-      <button className="glass" onClick={share}>
-        Share place
-      </button>
       <Section title="People" count={ids.length} />
       {ids.map((key) => (
         <PersonRow key={key} id={key} />
@@ -87,7 +84,7 @@ function Profile({
   change: (tab: string) => void;
   focus: (id: string, branch?: boolean) => void;
 }) {
-  const { db, open, show, select, share, explore } = useFamily(),
+  const { db, open, show, select, explore } = useFamily(),
     p = db.people[id],
     relation = db.relation(id);
   const records = db.records.filter((r) => r.ids.includes(id)),
@@ -146,16 +143,13 @@ function Profile({
           <ChartPie className="icon" />
           {chartId === id ? "Show in tree" : "Show " + db.people[anchor].short.split(" ")[0] + " in tree"}
         </button>
-        <button onClick={share}>Share profile</button>
+        <button aria-label="Explore family branch" onClick={() => explore(id)}>
+          <Network className="icon" /> Branches
+        </button>
       </div>
-      <button className="profile-branch" onClick={() => explore(id)}>
-        <Network className="icon" />
-        Explore family branch
-        <ChevronRight className="icon" />
-      </button>
       <div className="tabs">
         {["Story", "Family", "Artifacts", "Places"].map((t) => (
-          <button key={t} className={tab === t ? "active" : ""} onClick={() => change(t)}>
+          <button key={t} aria-pressed={tab === t} className={tab === t ? "active" : ""} onClick={() => change(t)}>
             {t}
           </button>
         ))}
@@ -626,14 +620,34 @@ export function Panel({
   update: (stack: PanelState[]) => void;
   focus: (id: string, branch?: boolean) => void;
 }) {
+  const { db, share } = useFamily();
   const current = stack.at(-1)!,
     ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    ref.current!.scrollTop = current.scroll;
+    const panel = ref.current!,
+      trigger = document.activeElement;
+    panel.focus({ preventScroll: true });
+    return () => {
+      if (panel.contains(document.activeElement) && (trigger instanceof HTMLElement || trigger instanceof SVGElement))
+        trigger.focus({ preventScroll: true });
+    };
+  }, []);
+  useLayoutEffect(() => {
+    const panel = ref.current!;
+    panel.scrollTop = current.scroll;
+    const heading = panel.querySelector("h1")!;
+    const toolbar = panel.querySelector(".closer")!;
+    function syncTitle() {
+      panel.toggleAttribute("data-scrolled", heading.getBoundingClientRect().bottom <= toolbar.getBoundingClientRect().bottom);
+    }
+    syncTitle();
+    panel.addEventListener("scroll", syncTitle);
+    return () => panel.removeEventListener("scroll", syncTitle);
   }, [current]);
   const [type, id] = current.key.split(":");
+  const title = type === "place" ? db.places[id][0] : db.people[id].name;
   return (
-    <aside id="panel" ref={ref}>
+    <aside id="panel" aria-label={title} tabIndex={-1} ref={ref}>
       <div className="closer">
         {stack.length > 1 ? (
           <button onClick={() => update(stack.slice(0, -1))}>
@@ -642,6 +656,12 @@ export function Panel({
         ) : (
           <small>{type === "place" ? "Places" : ""}</small>
         )}
+        <span className="panel-title" aria-hidden="true">
+          {title}
+        </span>
+        <button className="round" aria-label={type === "place" ? "Share place" : "Share profile"} title="Share" onClick={share}>
+          <Share className="icon" />
+        </button>
         <button className="round" aria-label="Close" onClick={() => update([])}>
           <X className="icon" />
         </button>

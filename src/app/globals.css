@@ -23,10 +23,6 @@
 #stage > #controls {
   z-index: 6;
 }
-.jacobs-sources button:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 .jacobs-sources {
   margin-bottom: 20px;
   border-bottom: 1px solid var(--line);
@@ -69,44 +65,15 @@
   stroke-width: 1.6;
   stroke-linecap: round;
 }
-.branch-plus:hover circle,
 .branch-plus:focus-visible circle {
   fill: #163b34;
   stroke: #a87e3b;
   stroke-width: 2.5;
 }
-#stage[data-view="Tree"] #controls button,
-header .branch-launch {
-  transition:
-    background-color 150ms ease,
-    scale 130ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-@media (prefers-reduced-motion: no-preference) {
-  #stage[data-view="Tree"] #controls button:active,
-  header .branch-launch:active {
-    scale: 0.97;
-  }
-}
 #stage[data-view="Tree"] #pct {
   width: 3.5em;
   padding: 0;
   font-variant-numeric: tabular-nums;
-}
-.profile-branch {
-  border-radius: 24px;
-  min-height: 42px;
-  padding: 0 16px;
-  font-size: 14px;
-  width: 100%;
-  background: #e7efe9;
-  color: #254e46;
-  margin: 0 0 15px;
-}
-.profile-branch:hover {
-  background: #dae9df;
-}
-.profile-branch .icon:last-child {
-  margin-left: auto;
 }
 #branches {
   position: fixed;
@@ -120,7 +87,7 @@ header .branch-launch {
   box-shadow:
     0 10px 60px #29271824,
     0 0 0 1px #43331009;
-  border-radius: 24px;
+  border-radius: 22px;
   padding: 10px 0 0;
 }
 .branch-head,
@@ -170,10 +137,6 @@ header .branch-launch {
   min-height: 46px;
   color: #285f54;
 }
-.branch-tools button:hover {
-  text-decoration: underline;
-  background: none;
-}
 .branch-list {
   overflow: auto;
   overscroll-behavior: contain;
@@ -220,17 +183,13 @@ header .branch-launch {
   background: #e5efe9;
 }
 .branch-toggle[aria-expanded="true"]:before {
-  background: #305e53;
+  background: #47695f;
 }
 .branch-toggle[aria-expanded="true"] {
   color: white;
 }
 .branch-toggle .icon {
   position: relative;
-}
-.branch-toggle:hover {
-  border-radius: 22px;
-  background: #28584f0a;
 }
 .branch-end:before {
   inset: 19px 18px;
@@ -296,5 +255,384 @@ header .branch-launch {
   }
   .branch-row .branch-name {
     margin-left: -10px;
+  }
+}
+
+/* Keep the reading area clear between the two floating bars. */
+#stage:is([data-view="Artifacts"], [data-view="Timeline"], [data-view="Summary"]) {
+  --edge: var(--paper);
+  --top: calc(var(--pad) + 44px);
+  scroll-padding-block: calc(var(--top) + 12px) calc(var(--pad) + 60px);
+}
+#stage[data-view="Summary"] {
+  --edge: white;
+}
+@media screen {
+  #stage:is([data-view="Artifacts"], [data-view="Timeline"], [data-view="Summary"])::before,
+  #stage:is([data-view="Artifacts"], [data-view="Timeline"], [data-view="Summary"])::after {
+    content: "";
+    position: fixed;
+    z-index: 3;
+    inset: 0 0 auto;
+    height: calc(var(--top) + 24px);
+    pointer-events: none;
+    background: linear-gradient(var(--edge) 46%, color-mix(in srgb, var(--edge) 94%, transparent) 68%, transparent);
+  }
+  #stage:is([data-view="Artifacts"], [data-view="Timeline"], [data-view="Summary"])::after {
+    inset: auto 0 0;
+    height: calc(var(--pad) + 70px + env(safe-area-inset-bottom));
+    transform: rotate(180deg);
+  }
+}
+#modes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#modes .filters {
+  min-width: 42px;
+  padding-inline: 12px;
+}
+#modes .filters:has(span) {
+  color: #285849;
+  background: #e6efe7;
+}
+#popup button {
+  white-space: normal;
+  text-align: left;
+  line-height: 1.4;
+  padding-block: 8px;
+}
+#popup small:not(:first-child) {
+  margin-top: 5px;
+  border-top: 1px solid var(--line);
+}
+#popup button.active {
+  background: #efefe9;
+}
+#popup button:focus-visible {
+  outline-offset: -2px;
+}
+#stage .essay > h3 {
+  margin-bottom: 14px;
+  font-size: 27px;
+}
+#stage .essay button[data-action^="person:"] {
+  color: #39584b;
+  text-decoration-color: #99aea2;
+}
+#stage .timeline .moment h2 {
+  line-height: 1.12;
+  letter-spacing: -0.032em;
+}
+#stage .timeline .year {
+  font-variant-numeric: lining-nums;
+}
+#stage .gallery .artifact {
+  text-wrap: balance;
+}
+#stage .gallery .paper {
+  width: min(100%, 220px);
+  max-height: 100%;
+}
+#stage .index .row small {
+  line-height: 1.5;
+}
+#panel .closer {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fffefa;
+  padding-top: 4px;
+}
+#panel .closer > :first-child {
+  margin-right: auto;
+}
+#panel .tabs {
+  top: 48px;
+}
+#panel .tabs::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -8px;
+  z-index: -1;
+  background: #fffefa;
+}
+#panel .tabs::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #f3f3ee;
+}
+#panel .panel-title {
+  flex: 1;
+  text-align: center;
+  font: 18px/1.2 var(--serif);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  margin-inline: 8px;
+  visibility: hidden;
+}
+#panel[data-scrolled] .panel-title {
+  visibility: visible;
+}
+#panel {
+  scroll-padding-top: 100px;
+}
+#panel:focus-visible {
+  outline: 2px solid #8b7441;
+  outline-offset: 1px;
+}
+#panel .actions button {
+  min-height: 42px;
+}
+#panel .actions button + button {
+  background: #eef0e9;
+  color: #314e43;
+}
+#panel .strip button {
+  background: transparent;
+}
+#panel .sibling-link {
+  background: transparent;
+  padding-inline: 0;
+  border-block: 1px solid var(--line);
+  border-radius: 0;
+  margin-bottom: 0;
+}
+#panel .row {
+  padding-inline: 0;
+}
+#modal .viewer-actions {
+  display: flex;
+  gap: 6px;
+}
+#modal.viewer .vtools {
+  position: fixed;
+  inset: 12px 16px auto;
+  pointer-events: none;
+}
+#modal.viewer .viewer-actions {
+  pointer-events: auto;
+}
+#modal.viewer article {
+  overflow-wrap: anywhere;
+}
+#modal.viewer .vcap b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#modal.viewer .side {
+  background: #22221fcc;
+}
+#modal .query input {
+  font-size: 17px;
+}
+#results {
+  overscroll-behavior: contain;
+}
+#stage:has(~ #panel) :is(#controls, .fm-tools),
+#stage:has(~ #panel) ~ header .tools {
+  visibility: hidden;
+}
+
+@media (max-width: 1000px) {
+  #controls .compact {
+    display: none;
+  }
+}
+@media (max-width: 840px) {
+  header .tools > button.glass {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  #modes {
+    width: max-content;
+    max-width: calc(100% - 20px);
+  }
+  #modes .filters {
+    height: 44px;
+    font-size: 12px;
+    min-width: 44px;
+    white-space: normal;
+  }
+  #modes .filters span {
+    max-width: 30vw;
+    line-height: 1.2;
+  }
+
+  #stage .timeline .era {
+    padding-bottom: 2px;
+  }
+  #stage .timeline .era h2 {
+    font-size: 23px;
+  }
+  #stage .timeline .moment h2 {
+    font-size: 22px;
+  }
+  #stage .timeline .moment {
+    padding-block: 22px;
+  }
+  #stage .index .row {
+    padding-block: 16px;
+  }
+  #stage .index .row b {
+    font-size: 19px;
+  }
+  #stage .index img.record {
+    width: 56px;
+  }
+  #stage .gallery .artifact {
+    font-size: 16px;
+    gap: 12px;
+  }
+  #stage .gallery .artifact small {
+    margin: 4px 0 0;
+  }
+  #stage .essay > h1 {
+    text-wrap: balance;
+    margin-bottom: 36px;
+  }
+  #stage .essay > h3 {
+    font-size: 24px;
+  }
+  #stage .touchhelp {
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    background: transparent;
+  }
+  #modal .query {
+    gap: 8px;
+  }
+  #modal .query input {
+    font-size: 16px;
+  }
+  #modal .query .round {
+    flex: none;
+  }
+  #modal.viewer .vtools {
+    inset: 10px 12px auto;
+  }
+}
+@media (min-width: 676px) and (max-width: 840px) {
+  header #modes {
+    top: var(--pad);
+  }
+  #stage .collection,
+  #stage .timeline {
+    padding-top: 94px;
+  }
+}
+@media (max-width: 675px) {
+  #stage:is([data-view="Artifacts"], [data-view="Timeline"]) {
+    --top: 118px;
+  }
+  #stage .collection,
+  #stage .timeline {
+    padding-top: 144px;
+  }
+}
+@media (max-width: 365px) {
+  #modes .group button {
+    padding-inline: 9px;
+  }
+  #modes .filters {
+    padding-inline: 8px;
+  }
+  #stage #controls [data-action="chart"] .icon:last-child {
+    display: none;
+  }
+  #stage #controls [data-action="chart"] {
+    width: 42px;
+  }
+  #stage[data-view="Tree"] #controls #pct {
+    min-width: 3em;
+    width: 3em;
+  }
+  #modal .query input {
+    padding-inline: 0;
+  }
+  #modal .query > .icon {
+    display: none;
+  }
+  #branches .branch-tools {
+    gap: 8px;
+    font-size: 12px;
+  }
+  #branches .branch-tools span {
+    font-size: 11px;
+  }
+}
+
+/* Pointer feedback stays local. Keyboard actions and direct manipulation stay instant. */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  body[data-pointer] :is(header, footer, #controls, #popup, .closer, .actions, .tabs, .viewer-actions, .vzoom, .branch-head, .fm-tools) button,
+  body[data-pointer] :is(.round, .artifact, .branch-toggle, .fm-dot, .strip button) {
+    transition: scale 130ms var(--ease-out);
+  }
+  body[data-pointer] :is(header, footer, #controls, #popup, .closer, .actions, .tabs, .viewer-actions, .vzoom, .branch-head, .fm-tools) button:active,
+  body[data-pointer] :is(.round, .artifact, .branch-toggle, .strip button):active,
+  body[data-pointer] .fm-pin:active .fm-dot {
+    scale: 0.97;
+  }
+  body[data-pointer] #popup,
+  body[data-pointer] dialog[open]:not(.viewer) {
+    transition:
+      transform 165ms var(--ease-out),
+      opacity 125ms ease;
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.975);
+    }
+  }
+  body[data-pointer] :is(#panel, #branches) {
+    transition: opacity 140ms ease;
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #stage .artifact :is(img, .paper) {
+      transition: transform 180ms var(--ease-out);
+    }
+    #stage .artifact:hover :is(img, .paper) {
+      transform: translateY(-3px);
+    }
+    #atlas .fm-pin:hover .fm-dot {
+      scale: 1.07;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jacobs-sources button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .branch-tools button:hover {
+    text-decoration: underline;
+    background: none;
+  }
+  .branch-toggle:hover {
+    border-radius: 22px;
+    background: #28584f0a;
+  }
+  .branch-plus:hover circle {
+    fill: #163b34;
+    stroke: #a87e3b;
+    stroke-width: 2.5;
+  }
+  #stage .essay button[data-action^="person:"]:hover {
+    text-decoration-color: currentColor;
+  }
+  #panel .actions button:hover {
+    opacity: 0.88;
   }
 }

@@ -47,9 +47,10 @@ export function familyURL(build: string, route: Route, selection?: string) {
   return url.href;
 }
 
-export function chapter(i: number) {
+export function chapter(i: number, animate: boolean) {
   const node = document.querySelectorAll<HTMLElement>(".chapter")[i];
-  node
-    ?.closest("main")
-    ?.scrollTo({ top: i ? node.offsetTop - 100 : 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  node?.closest("main")?.scrollTo({
+    top: i ? node.offsetTop - 100 : 0,
+    behavior: animate && matchMedia("(prefers-reduced-motion: no-preference)").matches ? "smooth" : "instant",
+  });
 }
