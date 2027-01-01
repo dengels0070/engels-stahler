@@ -482,6 +482,12 @@ try {
       ["21", "mera-zejlman", "Mother · family-accepted, provisional"],
       ["shmuel-gerber", "21", "Sister · family-accepted, provisional"],
       ["42", "sora-reiza", "Mother · family-accepted, provisional"],
+      ["sora-reiza", "iosel-sora", "Father · family-accepted, provisional"],
+      ["sora-reiza", "reyza-nachman", "Probable mother"],
+      ["reyza-nachman", "nachman-reyza", "Father"],
+      ["iosel-sora", "shevel-iosel", "Father"],
+      ["iosel-sora", "minka-shevel", "Mother · accepted by family standard"],
+      ["shevel-iosel", "judel-shevel", "Father"],
       ["84", "itka", "Mother · family-accepted, provisional"],
       ["itka", "itka-leib", "Father"],
       ["mera-zejlman", "eliash-zalmen", "Father · family-accepted, provisional"],
@@ -1124,7 +1130,7 @@ try {
     assert.equal(await isaac.count(), 1);
     assert.equal((await jakub.count()) + (await seynia.count()), 2);
     assert.equal(await count(".sector.uncertain"), 0);
-    assert.equal(await count(".sector"), 105);
+    assert.equal(await count(".sector"), 111);
     assert.equal(data.people["pawel-plunge"].slot, 2048);
     assert.deepEqual(await pawel.locator("text").allTextContents(), ["Paweł · Provisional"]);
     assert.match(data.people["pawel-plunge"].kin["isaac-provisional"], /Son · family-accepted, provisional/);
@@ -1138,6 +1144,12 @@ try {
       ["esther-ida-danzig", "Esther Bluch?", "Family-confirmed"],
       ["42", "Tsodyk Garbar", "Family-confirmed"],
       ["sora-reiza", "Sora Reiza", "Provisional"],
+      ["iosel-sora", "Iosel", "Provisional"],
+      ["reyza-nachman", "Reyza", "Probable mother"],
+      ["nachman-reyza", "Nachman", "Provisional"],
+      ["shevel-iosel", "Shevel", "Provisional"],
+      ["minka-shevel", "Minka", "Provisional"],
+      ["judel-shevel", "Judel", "Provisional"],
       ["itka", "Itka", "Provisional"],
       ["itka-leib", "Leib", "Provisional"],
       ["mera-zejlman", "Mera Zejlman", "Provisional"],
