@@ -797,8 +797,30 @@ try {
         [
           ["shlema-beyla", "Father"],
           ["feyga-szymel", "Probable mother"],
+          ["rafal-bystrzycki", "Husband"],
+          ["basia-rocha-rafal", "Daughter"],
         ],
       ],
+      [
+        "rafal-bystrzycki",
+        [
+          ["mejer-rafal", "Father"],
+          ["basia-rocha-rafal", "Daughter"],
+          ["erukhim-rafal", "Son"],
+          ["shimel-rafal", "Son"],
+          ["etka-szymel", "Wife"],
+        ],
+      ],
+      ["mejer-rafal", [["rafal-bystrzycki", "Son"]]],
+      [
+        "basia-rocha-rafal",
+        [
+          ["rafal-bystrzycki", "Father"],
+          ["etka-szymel", "Mother"],
+        ],
+      ],
+      ["erukhim-rafal", [["rafal-bystrzycki", "Father"]]],
+      ["shimel-rafal", [["rafal-bystrzycki", "Father"]]],
       [
         "leje-szymel",
         [
