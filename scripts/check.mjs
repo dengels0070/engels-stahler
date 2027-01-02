@@ -593,8 +593,58 @@ try {
       [
         "berk-svencionys",
         [
+          ["jankiel-berkowicz", "Son · family-confirmed, provisional"],
+          ["kuszel-berko", "Son · family-confirmed, provisional"],
           ["hirsz-gierszon", "Father · family-confirmed, provisional"],
           ["gierszon-minka", "Brother · family-confirmed, provisional"],
+        ],
+      ],
+      [
+        "jankiel-berkowicz",
+        [
+          ["berk-svencionys", "Father · family-confirmed, provisional"],
+          ["kuszel-berko", "Brother · family-confirmed, provisional"],
+        ],
+      ],
+      [
+        "kuszel-berko",
+        [
+          ["berk-svencionys", "Father · family-confirmed, provisional"],
+          ["gitel-kuszel", "Wife"],
+          ["rubin-kuszel", "Son"],
+          ["jankiel-berkowicz", "Brother · family-confirmed, provisional"],
+        ],
+      ],
+      ["gitel-kuszel", [["kuszel-berko", "Husband"]]],
+      [
+        "rubin-kuszel",
+        [
+          ["itka-rubin", "Probable wife"],
+          ["morduch-rubin", "Probable son"],
+          ["ester-leia-rubin", "Probable daughter"],
+          ["kuszel-berko", "Father"],
+        ],
+      ],
+      [
+        "itka-rubin",
+        [
+          ["morduch-itka", "Father"],
+          ["rubin-kuszel", "Probable husband"],
+        ],
+      ],
+      ["morduch-itka", [["itka-rubin", "Daughter"]]],
+      [
+        "morduch-rubin",
+        [
+          ["ester-leia-rubin", "Sister"],
+          ["rubin-kuszel", "Probable father"],
+        ],
+      ],
+      [
+        "ester-leia-rubin",
+        [
+          ["rubin-kuszel", "Probable father"],
+          ["morduch-rubin", "Brother"],
         ],
       ],
       ["gierszon-minka", [["berk-svencionys", "Brother · family-confirmed, provisional"]]],
