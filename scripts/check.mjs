@@ -629,6 +629,7 @@ try {
       [
         "matys-brumberg",
         [
+          ["jochel-mowsza", "Brother · family-confirmed, provisional"],
           ["rocha-matys", "Daughter"],
           ["sora-matys", "Daughter"],
           ["chaim-matys", "Son"],
@@ -654,12 +655,156 @@ try {
       [
         "mowsza-chaim-brumberg",
         [
-          ["chaim-mowsza-brumberg", "Father"],
+          ["jochel-mowsza", "Possible son"],
+          ["chaim-mowsza-brumberg", "Father · family-confirmed, provisional"],
           ["feyga-mowsza", "Wife"],
           ["monia-brumberg", "Son"],
           ["matys-brumberg", "Probable son"],
         ],
       ],
+      [
+        "chaim-mowsza-brumberg",
+        [
+          ["jakub-chaim-1761", "Father"],
+          ["mowsza-chaim-brumberg", "Son · family-confirmed, provisional"],
+        ],
+      ],
+      ["jakub-chaim-1761", [["chaim-mowsza-brumberg", "Son"]]],
+      [
+        "jochel-mowsza",
+        [
+          ["chawa-jochel", "Wife"],
+          ["chaim-jochel", "Son"],
+          ["abram-jochel", "Son"],
+          ["dawid-jochel", "Son"],
+          ["matys-brumberg", "Brother · family-confirmed, provisional"],
+          ["mowsza-chaim-brumberg", "Possible father"],
+        ],
+      ],
+      [
+        "chawa-jochel",
+        [
+          ["chaim-jochel", "Son"],
+          ["abram-jochel", "Son"],
+          ["dawid-jochel", "Son"],
+          ["jochel-mowsza", "Husband"],
+        ],
+      ],
+      [
+        "chaim-jochel",
+        [
+          ["abram-jochel", "Brother"],
+          ["dawid-jochel", "Brother"],
+          ["rocha-chaim-jochel", "Wife"],
+          ["jochel-icyk-chaim", "Son"],
+          ["bentsel-chaim", "Son"],
+          ["zlata-chaim-jochel", "Daughter"],
+          ["jochel-mowsza", "Father"],
+          ["chawa-jochel", "Mother"],
+        ],
+      ],
+      [
+        "abram-jochel",
+        [
+          ["dawid-jochel", "Brother"],
+          ["beyla-abram-jochel", "Wife"],
+          ["chana-feyga-abram", "Daughter"],
+          ["jochel-abram", "Son"],
+          ["sora-abram-jochel", "Daughter"],
+          ["jochel-mowsza", "Father"],
+          ["chawa-jochel", "Mother"],
+          ["chaim-jochel", "Brother"],
+        ],
+      ],
+      [
+        "dawid-jochel",
+        [
+          ["rocha-dawid-jochel", "Wife"],
+          ["chana-dawid-jochel", "Daughter"],
+          ["son-dawid-jochel", "Son"],
+          ["jochel-mowsza", "Father"],
+          ["chawa-jochel", "Mother"],
+          ["chaim-jochel", "Brother"],
+          ["abram-jochel", "Brother"],
+        ],
+      ],
+      [
+        "rocha-chaim-jochel",
+        [
+          ["itsik-rocha-jochel", "Father"],
+          ["jochel-icyk-chaim", "Son"],
+          ["chaim-jochel", "Husband"],
+        ],
+      ],
+      ["itsik-rocha-jochel", [["rocha-chaim-jochel", "Daughter"]]],
+      [
+        "jochel-icyk-chaim",
+        [
+          ["bentsel-chaim", "Brother"],
+          ["bentsel-jochel-icyk", "Son"],
+          ["chaim-jochel", "Father"],
+          ["rocha-chaim-jochel", "Mother"],
+        ],
+      ],
+      [
+        "bentsel-chaim",
+        [
+          ["telya-bentsel", "Wife"],
+          ["chaim-jochel", "Father"],
+          ["jochel-icyk-chaim", "Brother"],
+        ],
+      ],
+      ["bentsel-jochel-icyk", [["jochel-icyk-chaim", "Father"]]],
+      [
+        "telya-bentsel",
+        [
+          ["chaim-telya", "Father"],
+          ["bentsel-chaim", "Husband"],
+        ],
+      ],
+      ["chaim-telya", [["telya-bentsel", "Daughter"]]],
+      ["zlata-chaim-jochel", [["chaim-jochel", "Father"]]],
+      [
+        "beyla-abram-jochel",
+        [
+          ["shlema-beyla", "Father"],
+          ["abram-jochel", "Husband"],
+        ],
+      ],
+      ["shlema-beyla", [["beyla-abram-jochel", "Daughter"]]],
+      ["chana-feyga-abram", [["abram-jochel", "Father"]]],
+      [
+        "jochel-abram",
+        [
+          ["sora-jochel", "Wife"],
+          ["leyba-jochel", "Son"],
+          ["tsivya-jochel", "Daughter"],
+          ["gita-jochel", "Daughter"],
+          ["abram-jochel", "Father"],
+        ],
+      ],
+      [
+        "sora-jochel",
+        [
+          ["idel-sora-jochel", "Father"],
+          ["jochel-abram", "Husband"],
+        ],
+      ],
+      ["idel-sora-jochel", [["sora-jochel", "Daughter"]]],
+      ["leyba-jochel", [["jochel-abram", "Father"]]],
+      ["tsivya-jochel", [["jochel-abram", "Father"]]],
+      ["gita-jochel", [["jochel-abram", "Father"]]],
+      ["sora-abram-jochel", [["abram-jochel", "Father"]]],
+      [
+        "rocha-dawid-jochel",
+        [
+          ["shlema-rocha", "Father"],
+          ["dawid-jochel", "Husband"],
+        ],
+      ],
+      ["shlema-rocha", [["rocha-dawid-jochel", "Daughter"]]],
+      ["chana-dawid-jochel", [["dawid-jochel", "Father"]]],
+      ["son-dawid-jochel", [["dawid-jochel", "Father"]]],
       [
         "chaim-monia",
         [
