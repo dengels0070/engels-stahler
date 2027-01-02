@@ -602,8 +602,71 @@ try {
       [
         "jankiel-berkowicz",
         [
+          ["gita-jankielowna", "Daughter · family-confirmed, provisional"],
+          ["malka-jankiel", "Wife · family-confirmed, provisional"],
+          ["izrael-jankiel", "Son · family-confirmed, provisional"],
           ["berk-svencionys", "Father · family-confirmed, provisional"],
           ["kuszel-berko", "Brother · family-confirmed, provisional"],
+        ],
+      ],
+      [
+        "gita-jankielowna",
+        [
+          ["izrael-jankiel", "Brother · family-confirmed, provisional"],
+          ["matys-brumberg", "Husband"],
+          ["chaim-matys", "Son"],
+          ["jankiel-berkowicz", "Father · family-confirmed, provisional"],
+        ],
+      ],
+      ["malka-jankiel", [["jankiel-berkowicz", "Husband · family-confirmed, provisional"]]],
+      [
+        "izrael-jankiel",
+        [
+          ["jankiel-berkowicz", "Father · family-confirmed, provisional"],
+          ["gita-jankielowna", "Sister · family-confirmed, provisional"],
+        ],
+      ],
+      [
+        "matys-brumberg",
+        [
+          ["rocha-matys", "Daughter"],
+          ["sora-matys", "Daughter"],
+          ["chaim-matys", "Son"],
+          ["chana-matys", "Probable daughter"],
+          ["mowsza-chaim-brumberg", "Probable father"],
+          ["gita-jankielowna", "Wife"],
+        ],
+      ],
+      [
+        "chaim-matys",
+        [
+          ["chana-chaim-brumberg", "Wife"],
+          ["rochel-chaim-brumberg", "Daughter"],
+          ["minda-chaim", "Daughter"],
+          ["matys-itsik-brumberg", "Son"],
+          ["nokhemia-chaim", "Son"],
+          ["sora-riva-chaim", "Daughter"],
+          ["matys-brumberg", "Father"],
+          ["gita-jankielowna", "Mother"],
+        ],
+      ],
+      ["matys-itsik-brumberg", [["chaim-matys", "Father"]]],
+      [
+        "mowsza-chaim-brumberg",
+        [
+          ["chaim-mowsza-brumberg", "Father"],
+          ["feyga-mowsza", "Wife"],
+          ["monia-brumberg", "Son"],
+          ["matys-brumberg", "Probable son"],
+        ],
+      ],
+      [
+        "chaim-monia",
+        [
+          ["rywka-chaim-monia", "Wife"],
+          ["monia-brumberg", "Father"],
+          ["dwosia-monia", "Mother"],
+          ["mejer-monia", "Brother"],
         ],
       ],
       [
