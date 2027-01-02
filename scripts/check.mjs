@@ -831,6 +831,8 @@ try {
           ["samuel-lawrence-israel", "Son · family-confirmed"],
           ["nathan-israel", "Son · family-confirmed"],
           ["philip-harold-israel", "Son · family-confirmed"],
+          ["louis-israel", "Son · family-confirmed"],
+          ["theresa-israel", "Daughter · family-confirmed"],
         ],
       ],
       [
@@ -879,6 +881,8 @@ try {
           ["samuel-lawrence-israel", "Son · family-confirmed"],
           ["nathan-israel", "Son · family-confirmed"],
           ["philip-harold-israel", "Son · family-confirmed"],
+          ["louis-israel", "Son · family-confirmed"],
+          ["theresa-israel", "Daughter · family-confirmed"],
         ],
       ],
       [
@@ -894,6 +898,8 @@ try {
         [
           ["ralph-norris-israel", "Son · family-confirmed"],
           ["harriet-gesas", "Wife · accepted by family standard"],
+          ["alan-vernon-iselin", "Son · family-confirmed"],
+          ["marjorie-israel", "Daughter · family-confirmed"],
         ],
       ],
       [
@@ -901,10 +907,51 @@ try {
         [
           ["ralph-norris-israel", "Son · family-confirmed"],
           ["alexander-israel", "Husband · accepted by family standard"],
+          ["alan-vernon-iselin", "Son · family-confirmed"],
+          ["marjorie-israel", "Daughter · family-confirmed"],
         ],
       ],
       ["solomon-scheinberg", [["irene-scheinberg", "Former wife · family-confirmed"]]],
-      ["doris-cohen", [["samuel-lawrence-israel", "Brother · family-confirmed"]]],
+      [
+        "doris-cohen",
+        [
+          ["samuel-lawrence-israel", "Brother · family-confirmed"],
+          ["israel-albert-cohen", "Husband · family-confirmed"],
+          ["victor-a-cohen", "Son · family-confirmed"],
+        ],
+      ],
+      [
+        "alan-vernon-iselin",
+        [
+          ["barbara-hellman", "Wife · family-confirmed"],
+          ["alexander-israel", "Father · family-confirmed"],
+          ["harriet-gesas", "Mother · family-confirmed"],
+        ],
+      ],
+      [
+        "louis-israel",
+        [
+          ["rachel-jacobs-israel", "Mother · family-confirmed"],
+          ["max-israel", "Father · family-confirmed"],
+        ],
+      ],
+      [
+        "theresa-israel",
+        [
+          ["rachel-jacobs-israel", "Mother · family-confirmed"],
+          ["max-israel", "Father · family-confirmed"],
+        ],
+      ],
+      ["israel-albert-cohen", [["doris-cohen", "Wife · family-confirmed"]]],
+      ["victor-a-cohen", [["doris-cohen", "Mother · family-confirmed"]]],
+      [
+        "marjorie-israel",
+        [
+          ["alexander-israel", "Father · family-confirmed"],
+          ["harriet-gesas", "Mother · family-confirmed"],
+        ],
+      ],
+      ["barbara-hellman", [["alan-vernon-iselin", "Husband · family-confirmed"]]],
       [
         "ralph-norris-israel",
         [
