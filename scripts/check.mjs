@@ -819,6 +819,9 @@ try {
           ["sarah-jacobs-smith", "Sister · family-confirmed"],
           ["malka-turk", "Mother · provisional"],
           ["alexander-israel", "Son"],
+          ["samuel-lawrence-israel", "Son · family-confirmed"],
+          ["nathan-israel", "Son · family-confirmed"],
+          ["philip-harold-israel", "Son · family-confirmed"],
         ],
       ],
       [
@@ -859,7 +862,61 @@ try {
       ],
       ["basia-dobrin-elder", [["shaya-dobrin", "Brother · family-confirmed"]]],
       ["gilel-dobrin", [["shaya-dobrin", "Brother · family-confirmed"]]],
-      ["max-israel", [["abram-sroliovich", "Father · family-accepted, provisional"]]],
+      ["irene-scheinberg", [["solomon-scheinberg", "Former husband · family-confirmed"]]],
+      [
+        "max-israel",
+        [
+          ["abram-sroliovich", "Father · family-accepted, provisional"],
+          ["samuel-lawrence-israel", "Son · family-confirmed"],
+          ["nathan-israel", "Son · family-confirmed"],
+          ["philip-harold-israel", "Son · family-confirmed"],
+        ],
+      ],
+      [
+        "samuel-lawrence-israel",
+        [
+          ["doris-cohen", "Sister · family-confirmed"],
+          ["rachel-jacobs-israel", "Mother · family-confirmed"],
+          ["max-israel", "Father · family-confirmed"],
+        ],
+      ],
+      [
+        "alexander-israel",
+        [
+          ["ralph-norris-israel", "Son · family-confirmed"],
+          ["harriet-gesas", "Wife · accepted by family standard"],
+        ],
+      ],
+      [
+        "harriet-gesas",
+        [
+          ["ralph-norris-israel", "Son · family-confirmed"],
+          ["alexander-israel", "Husband · accepted by family standard"],
+        ],
+      ],
+      ["solomon-scheinberg", [["irene-scheinberg", "Former wife · family-confirmed"]]],
+      ["doris-cohen", [["samuel-lawrence-israel", "Brother · family-confirmed"]]],
+      [
+        "ralph-norris-israel",
+        [
+          ["alexander-israel", "Father · family-confirmed"],
+          ["harriet-gesas", "Mother · family-confirmed"],
+        ],
+      ],
+      [
+        "nathan-israel",
+        [
+          ["rachel-jacobs-israel", "Mother · family-confirmed"],
+          ["max-israel", "Father · family-confirmed"],
+        ],
+      ],
+      [
+        "philip-harold-israel",
+        [
+          ["rachel-jacobs-israel", "Mother · family-confirmed"],
+          ["max-israel", "Father · family-confirmed"],
+        ],
+      ],
       ["61", [["beyla-aronovich", "Possible same person · provisional"]]],
       ["beyla-aronovich", [["berko-aronovich", "Father"]]],
       ["berko-aronovich", [["tsalko-aronovich", "Father · surname inferred"]]],
