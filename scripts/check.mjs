@@ -590,6 +590,15 @@ try {
           ["jakub-plunge-father", "Husband · family-confirmed"],
         ],
       ],
+      [
+        "berk-svencionys",
+        [
+          ["hirsz-gierszon", "Father · family-confirmed, provisional"],
+          ["gierszon-minka", "Brother · family-confirmed, provisional"],
+        ],
+      ],
+      ["gierszon-minka", [["berk-svencionys", "Brother · family-confirmed, provisional"]]],
+      ["hirsz-gierszon", [["berk-svencionys", "Son · family-confirmed, provisional"]]],
       ["pesia-wulf", [["markus-pesia", "Husband · family-confirmed"]]],
       ["markus-pesia", [["pesia-wulf", "Wife · family-confirmed"]]],
       ["isaac-provisional", [["jakub-plunge-father", "Son · family-confirmed"]]],
