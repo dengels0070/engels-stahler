@@ -769,11 +769,62 @@ try {
         "beyla-abram-jochel",
         [
           ["rocha-dawid-jochel", "Sister · family-confirmed, provisional"],
-          ["shlema-beyla", "Father"],
+          ["shlema-beyla", "Father · family-confirmed, provisional"],
           ["abram-jochel", "Husband"],
         ],
       ],
-      ["shlema-beyla", [["beyla-abram-jochel", "Daughter"]]],
+      [
+        "shlema-beyla",
+        [
+          ["kopel-szymel-hurwicz", "Father"],
+          ["feyga-szymel", "Wife"],
+          ["etka-szymel", "Daughter"],
+          ["leje-szymel", "Wife"],
+          ["daughter12-szymel", "Daughter"],
+          ["beyla-abram-jochel", "Daughter · family-confirmed, provisional"],
+        ],
+      ],
+      ["kopel-szymel-hurwicz", [["shlema-beyla", "Son"]]],
+      [
+        "feyga-szymel",
+        [
+          ["etka-szymel", "Probable daughter"],
+          ["shlema-beyla", "Husband"],
+        ],
+      ],
+      [
+        "etka-szymel",
+        [
+          ["shlema-beyla", "Father"],
+          ["feyga-szymel", "Probable mother"],
+        ],
+      ],
+      [
+        "leje-szymel",
+        [
+          ["josiel-leje", "Father"],
+          ["shlema-beyla", "Husband"],
+        ],
+      ],
+      ["josiel-leje", [["leje-szymel", "Daughter"]]],
+      ["daughter12-szymel", [["shlema-beyla", "Father"]]],
+      [
+        "osna-zak",
+        [
+          ["orel-zelik-zak", "Husband"],
+          ["monia-brumberg", "Father · family-confirmed, provisional"],
+        ],
+      ],
+      [
+        "orel-zelik-zak",
+        [
+          ["abram-orel-zak", "Father"],
+          ["dwosia-orel", "Daughter"],
+          ["osna-zak", "Wife"],
+        ],
+      ],
+      ["abram-orel-zak", [["orel-zelik-zak", "Son"]]],
+      ["dwosia-orel", [["orel-zelik-zak", "Father"]]],
       ["chana-feyga-abram", [["abram-jochel", "Father"]]],
       [
         "jochel-abram",
@@ -808,7 +859,13 @@ try {
       ["shlema-rocha", [["rocha-dawid-jochel", "Daughter"]]],
       ["chana-dawid-jochel", [["dawid-jochel", "Father"]]],
       ["son-dawid-jochel", [["dawid-jochel", "Father"]]],
-      ["monia-brumberg", [["abram-monia", "Son · family-confirmed, provisional"]]],
+      [
+        "monia-brumberg",
+        [
+          ["abram-monia", "Son · family-confirmed, provisional"],
+          ["osna-zak", "Daughter · family-confirmed, provisional"],
+        ],
+      ],
       ["chana-chaim-brumberg", [["rocha-chaim-jochel", "Sister · family-confirmed, provisional"]]],
       [
         "abram-monia",
