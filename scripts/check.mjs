@@ -731,6 +731,7 @@ try {
       [
         "rocha-chaim-jochel",
         [
+          ["chana-chaim-brumberg", "Sister · family-confirmed, provisional"],
           ["itsik-rocha-jochel", "Father"],
           ["jochel-icyk-chaim", "Son"],
           ["chaim-jochel", "Husband"],
@@ -767,6 +768,7 @@ try {
       [
         "beyla-abram-jochel",
         [
+          ["rocha-dawid-jochel", "Sister · family-confirmed, provisional"],
           ["shlema-beyla", "Father"],
           ["abram-jochel", "Husband"],
         ],
@@ -798,6 +800,7 @@ try {
       [
         "rocha-dawid-jochel",
         [
+          ["beyla-abram-jochel", "Sister · family-confirmed, provisional"],
           ["shlema-rocha", "Father"],
           ["dawid-jochel", "Husband"],
         ],
@@ -805,6 +808,64 @@ try {
       ["shlema-rocha", [["rocha-dawid-jochel", "Daughter"]]],
       ["chana-dawid-jochel", [["dawid-jochel", "Father"]]],
       ["son-dawid-jochel", [["dawid-jochel", "Father"]]],
+      ["monia-brumberg", [["abram-monia", "Son · family-confirmed, provisional"]]],
+      ["chana-chaim-brumberg", [["rocha-chaim-jochel", "Sister · family-confirmed, provisional"]]],
+      [
+        "abram-monia",
+        [
+          ["pryza-abram", "Wife"],
+          ["chaim-mejer-abram", "Son"],
+          ["beyla-sorka-abram", "Daughter"],
+          ["szprynca-abram", "Daughter"],
+          ["dwosia-abram", "Daughter"],
+          ["daughter16-abram", "Daughter"],
+          ["minka-abram", "Daughter"],
+          ["monia-brumberg", "Father · family-confirmed, provisional"],
+        ],
+      ],
+      [
+        "pryza-abram",
+        [
+          ["szloma-pryza", "Father"],
+          ["chaim-mejer-abram", "Son"],
+          ["beyla-sorka-abram", "Probable daughter"],
+          ["szprynca-abram", "Probable daughter"],
+          ["abram-monia", "Husband"],
+        ],
+      ],
+      ["szloma-pryza", [["pryza-abram", "Daughter"]]],
+      [
+        "chaim-mejer-abram",
+        [
+          ["wife-chaim-mejer", "Wife"],
+          ["son-chaim-mejer", "Son"],
+          ["sheina-chaim-mejer", "Daughter"],
+          ["elka-chaim-mejer", "Daughter"],
+          ["abram-monia", "Father"],
+          ["pryza-abram", "Mother"],
+        ],
+      ],
+      [
+        "beyla-sorka-abram",
+        [
+          ["abram-monia", "Father"],
+          ["pryza-abram", "Probable mother"],
+        ],
+      ],
+      [
+        "szprynca-abram",
+        [
+          ["abram-monia", "Father"],
+          ["pryza-abram", "Probable mother"],
+        ],
+      ],
+      ["dwosia-abram", [["abram-monia", "Father"]]],
+      ["daughter16-abram", [["abram-monia", "Father"]]],
+      ["minka-abram", [["abram-monia", "Father"]]],
+      ["wife-chaim-mejer", [["chaim-mejer-abram", "Husband"]]],
+      ["son-chaim-mejer", [["chaim-mejer-abram", "Father"]]],
+      ["sheina-chaim-mejer", [["chaim-mejer-abram", "Father"]]],
+      ["elka-chaim-mejer", [["chaim-mejer-abram", "Father"]]],
       [
         "chaim-monia",
         [
